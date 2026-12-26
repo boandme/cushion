@@ -13,6 +13,8 @@ Who it is for: US households setting next year's savings goal for medical bills.
 
 ![The estimate: a savings target, the gap and a monthly pace](docs/screenshots/02-estimate.png)
 
+![How much to put in a health FSA, three amounts side by side](docs/screenshots/03-fsa-amount.png)
+
 Educational estimate, not financial or medical advice.
 
 ## Run it (3 commands)
