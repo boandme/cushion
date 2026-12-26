@@ -38,10 +38,28 @@ export default function About() {
         <li>Metrics: weighted pinball loss and coverage at the 50th, 75th, 90th and 95th percentiles; a paired bootstrap for the 90th-percentile difference; calibration by subgroup.</li>
       </ul>
 
+      <h2 className="opener mt-10 text-2xl font-bold">The health FSA amount</h2>
+      <p className="mt-2">
+        A health FSA takes pay before income tax and Social Security and Medicare tax (6.2% + 1.45%), up to $3,400 in 2026; unspent money above
+        a carryover of up to $680, if the plan allows one, is forfeited. Setting aside one more dollar saves the marginal tax rate <i>t</i> and
+        is lost only if the year&apos;s spending <i>S</i> ends below the amount minus the carryover <i>c</i>. So the expected net saving of an
+        amount <i>E</i> is <i>t</i>·<i>E</i> − E[max(0, <i>E</i> − <i>c</i> − <i>S</i>)], and it is highest at <i>E</i> = <i>c</i> + the
+        spending level that people like you fall below with probability <i>t</i> (the newsvendor rule), capped at the limit. The
+        distribution of <i>S</i> is the model&apos;s leaf for your answers; the expected forfeit is integrated from its interpolated
+        distribution in $5 steps.
+      </p>
+      <p className="mt-2">
+        Tested on 2023 with a tree trained on 2021–2022: for adults 18–64 with private coverage, each person&apos;s amount was chosen from their
+        leaf and scored against what they really paid, beside nothing, one amount for everyone, an age-band table, and the whole 9-in-10
+        cushion (<code>scripts/fsa_backtest.py</code>; results on the evaluation page). Sources: IRS Rev. Proc. 2025-32 section 3.15, IRS
+        Publication 969, IRS Topic 751.
+      </p>
+
       <h2 className="opener mt-10 text-2xl font-bold">Reproduce</h2>
       <pre tabIndex={0} className="mt-2 overflow-x-auto bg-ink p-4 text-sm text-white">{`# download h233dta.zip, h243dta.zip, h251dta.zip from meps.ahrq.gov and unzip into ./meps
 pip install pandas numpy scikit-learn pyreadstat
 python3 scripts/train.py ./meps      # writes model/cushion-tree.json and model/evaluation.json
+python3 scripts/fsa_backtest.py ./meps   # writes model/fsa-backtest.json
 npm install && npm test && npm run dev`}</pre>
       <p className="mt-2 text-sm text-muted"><code>data/sample_meps_2023.csv</code> holds 300 records of model inputs and outcomes from the 2023 public-use file, with the leaf the deployed model assigns, so the web model can be checked against the Python one without downloading MEPS.</p>
 
@@ -52,6 +70,7 @@ npm install && npm test && npm run dev`}</pre>
         <li>Board of Governors of the Federal Reserve System, Economic Well-Being of U.S. Households in 2025. <a className="break-words text-ledger underline hover:decoration-2" href="https://www.federalreserve.gov/publications/2026-economic-well-being-of-us-households-in-2025-executive-summary.htm">federalreserve.gov</a></li>
         <li>U.S. Bureau of Labor Statistics, Consumer Price Index for All Urban Consumers: Medical Care (CPIMEDSL), retrieved from FRED, Federal Reserve Bank of St. Louis. <a className="break-words text-ledger underline hover:decoration-2" href="https://fred.stlouisfed.org/series/CPIMEDSL">fred.stlouisfed.org/series/CPIMEDSL</a> (used only in a test-year experiment)</li>
         <li>HHS 2026 poverty guidelines, Federal Register 91 FR 1797. <a className="break-words text-ledger underline hover:decoration-2" href="https://www.govinfo.gov/content/pkg/FR-2026-01-15/html/2026-00755.htm">govinfo.gov</a></li>
+        <li>Internal Revenue Service: Rev. Proc. 2025-32 (<a className="break-words text-ledger underline hover:decoration-2" href="https://www.irs.gov/pub/irs-drop/rp-25-32.pdf">irs.gov</a>), Publication 969 (<a className="break-words text-ledger underline hover:decoration-2" href="https://www.irs.gov/pub/irs-pdf/p969.pdf">irs.gov</a>), Topic 751 (<a className="break-words text-ledger underline hover:decoration-2" href="https://www.irs.gov/taxtopics/tc751">irs.gov</a>).</li>
         <li>Libraries: scikit-learn, pandas, NumPy, pyreadstat (training); Next.js, React, Tailwind CSS (site); Vitest and Playwright (testing).</li>
       </ul>
     </div>
