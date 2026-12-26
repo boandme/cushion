@@ -27,7 +27,7 @@ export default function Home() {
         <div>
           <h1 className="text-4xl font-bold sm:text-5xl">How much should you keep aside for next year&apos;s medical bills?</h1>
           <p className="mt-4 text-lg text-muted">
-            For US households setting a savings goal. Answer nine questions about age, coverage and health. Cushion finds people in the federal Medical Expenditure Panel Survey who answered the same way ({(ev.years["2022"].n + y23.n).toLocaleString()} people, 2022 and 2023) and shows what they actually paid out of pocket in a year.
+            For US households setting a savings goal. Answer nine questions about age, coverage and health. Cushion finds people in the federal Medical Expenditure Panel Survey who answered the same way ({(ev.years["2022"].n + y23.n).toLocaleString()} people, 2022 and 2023) and shows what they actually paid out of pocket in a year, then turns it into a savings target, a monthly pace and how much of it to put in a tax-free health FSA.
           </p>
           <div className="mt-6 flex flex-wrap items-center gap-4">
             <Link href="/estimate" className="btn btn-primary">Estimate my cushion</Link>
