@@ -1,7 +1,8 @@
 import Link from "next/link";
 import ev from "@/model/evaluation.json";
-import { estimate, savingsGap, MODEL, type Profile } from "@/lib/model";
+import { estimate, savingsGap, MODEL, route, type Profile } from "@/lib/model";
 import { pct1 } from "@/lib/format";
+import { FICA, fsaPlan } from "@/lib/fsa";
 
 const usd = (x: number) => `$${Math.round(x).toLocaleString("en-US")}`;
 
@@ -17,6 +18,7 @@ const EXAMPLES: { label: string; p: Profile }[] = [
 
 export default function Home() {
   const s = estimate(SAMPLE, { savings: SAMPLE_SAVINGS });
+  const fsa = fsaPlan({ q: (MODEL.nodes[route(SAMPLE).leafIndex] as { q: number[] }).q, levels: MODEL.levels }, 0.22 + FICA, 0, s.cushions.p90).options[1];
   const gap = savingsGap(SAMPLE_SAVINGS, s.cushions.p90);
   const rows = EXAMPLES.map((e) => ({ ...e, r: estimate(e.p) }));
   const max = Math.max(...rows.map((x) => x.r.cushions.p95));
@@ -48,6 +50,9 @@ export default function Home() {
           </div>
           <p className="mt-4 text-[15px]">
             Her savings target is <strong className="fig">{usd(s.cushions.p90)}</strong>. With {usd(SAMPLE_SAVINGS)} saved, {Math.round((s.savings?.pExceed ?? 0) * 100)}% of people like her needed more. The gap is <strong className="fig">{usd(gap.gap)}</strong>, about <strong className="fig">{usd(gap.monthly)}</strong> a month for a year.
+          </p>
+          <p className="mt-2 text-[15px]">
+            If her job offers a health FSA, at a 22% bracket the best amount to put in is about <strong className="fig">{usd(fsa.election)}</strong>: <strong className="fig">{usd(fsa.taxSaved)}</strong> saved in tax against <strong className="fig">{usd(fsa.expectedLost)}</strong> likely left unspent. The rest belongs in savings she can reach.
           </p>
         </figure>
       </section>
