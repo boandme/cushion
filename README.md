@@ -7,7 +7,7 @@ out-of-pocket health spending from a few non-identifying answers, using a machin
 US Medical Expenditure Panel Survey (MEPS), and turns it into a savings cushion (the amount that covered 50%, 75%,
 90% or 95% of people like them), a savings target with the gap from what you have and a monthly pace (capped by
 the plan's out-of-pocket maximum when that is lower), the chance a given savings amount falls short, a household
-total with its own target and monthly pace, and a printout to share with whoever manages the money.
+total with its own target and monthly pace, a printout to share with whoever manages the money, and, for people with a job-based plan, how much of the cushion to put in a health FSA: the amount where a dollar's tax saving equals its chance of going unspent and being forfeited (2026 IRS limit $3,400, carryover $680), with the arithmetic shown side by side for putting in nothing, the best amount and the whole target.
 
 Who it is for: US households setting next year's savings goal for medical bills.
 
@@ -20,7 +20,7 @@ Educational estimate, not financial or medical advice.
 ```bash
 npm install
 npm run dev        # http://localhost:3000
-npm test           # 22 tests, including a check that the web model routes 300 real records exactly like scikit-learn
+npm test           # 29 tests, including a check that the web model routes 300 real records exactly like scikit-learn
 ```
 
 Requires Node 20+. No API keys, no environment variables; hosted on GitHub Pages, where the API handlers (`route.api.ts`) run in the browser.
@@ -40,6 +40,7 @@ selection on 2021→2022, final test 2021–2022→2023, baselines, bootstrap, c
 
 - `scripts/train.py`: data loading, features, baselines, model selection, out-of-time test, export
 - `lib/model.ts`: tree routing, plain-language rules, distribution functions, household simulation, and the one-answer comparisons ("which answers move your 9-in-10 amount": a condition left off, health one step either way, ten years either way; coverage is left out on purpose), and the drift-adjusted 9-in-10 level from the test-year calibration (stated 90% covered 88.6%, so 91.3% is shown as the drift-adjusted cushion)
+- `lib/fsa.ts`: the health FSA amount (expected tax saved against expected forfeit, best amount = carryover + the spending quantile at the tax rate); sources: IRS Rev. Proc. 2025-32 section 3.15, Publication 969, Topic 751
 - `lib/link.ts`: the answers as a short link, made only when someone presses "Copy a link to these answers" and read back in the browser
 - `app/api/estimate`, `app/api/household`: predictions
 - `data/sample_meps_2023.csv`: 300 sample records (inputs, outcome, weight, assigned leaf) from the 2023 public-use file

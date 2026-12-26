@@ -5,6 +5,8 @@ import { apiFetch } from "@/lib/api-client";
 import { useEffect, useState } from "react";
 import { answersToQuery, queryToAnswers } from "@/lib/link";
 import { ExceedChart } from "@/components/ExceedChart";
+import { FsaDecision } from "@/components/FsaDecision";
+import type { Profile as ModelProfile } from "@/lib/model";
 
 type Coverage = "private" | "medicare" | "public" | "uninsured";
 type Profile = { age: number; female: boolean; region: number; income: number; coverage: Coverage; health: number; mental: number; conditions: string[] };
@@ -195,6 +197,8 @@ export default function Estimator() {
                   {linkNote && <p role="status" className="no-print mt-2 break-all text-[15px] text-muted">{linkNote}</p>}
                 </div>
               </div>
+
+              {shownFor && target && <FsaDecision profile={shownFor.p as ModelProfile} target={target.amount} />}
 
               <div>
                 <h2 className="text-xl font-bold">What people like you paid in a year</h2>
