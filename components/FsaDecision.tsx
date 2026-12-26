@@ -10,7 +10,7 @@ const pct = (p: number, d = 0) => `${(p * 100).toFixed(d)}%`;
 
 /** Net expected saving by election: rises while a dollar's tax saving beats its chance of being lost, then falls. */
 function NetChart({ curve, best, bestNet }: { curve: { e: number; net: number }[]; best: number; bestNet: number }) {
-  const W = 560, H = 200, l = 56, r = 14, t = 16, b = 36;
+  const W = 560, H = 210, l = 56, r = 14, t = 30, b = 36;
   const lo = Math.min(0, ...curve.map((c) => c.net)), hi = Math.max(10, ...curve.map((c) => c.net));
   const x = (e: number) => l + (e / FSA_LIMIT_2026) * (W - l - r);
   const y = (v: number) => t + ((hi - v) / (hi - lo)) * (H - t - b);
