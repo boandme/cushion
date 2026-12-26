@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { pct1 } from "@/lib/format";
 import ev from "@/model/evaluation.json";
 import { Calibration } from "@/components/Calibration";
+import fsa from "@/model/fsa-backtest.json";
 
 export const metadata: Metadata = { title: "How well it works · Cushion" };
 const usd = (x: number) => `$${Math.round(x).toLocaleString("en-US")}`;
@@ -60,6 +61,25 @@ export default function Evaluation() {
           <p className="mt-3 text-[15px] text-muted">Cushions differ a lot between people: the 9-in-10 cushion is {usd(ev.cushionSpread.p10)} for the 10th percentile of people, {usd(ev.cushionSpread.p50)} at the median and {usd(ev.cushionSpread.p90)} at the 90th percentile. One number for everyone is too much for many and far too little for some.</p>
         </section>
       </div>
+
+      <section className="opener mt-12">
+        <h2 className="text-2xl font-bold">The health FSA amount, tested on 2023</h2>
+        <p className="mt-1 text-[15px] text-muted">For each of the {fsa.people.toLocaleString()} {fsa.who} in the 2023 survey, the amount was chosen from a model trained on 2021–2022 only and scored against what that person really paid in 2023: tax saved (amount × rate) minus the amount left unspent, with no carryover and the {usd(fsa.limit)} limit. Averages per person, survey-weighted.</p>
+        <div className="overflow-x-auto" tabIndex={0} role="region" aria-label="FSA backtest table"><table className="mt-4 w-full min-w-[640px] text-left text-[15px] tabular">
+          <caption className="sr-only">Average amount, average net and share who lost money, by way of choosing, at three tax rates</caption>
+          <thead><tr className="border-b-2 border-ink"><th className="py-2 pr-3 font-semibold">How the amount is chosen</th>{Object.keys(fsa.rates).map((r) => <th key={r} className="pr-3 font-semibold">{r}</th>)}</tr></thead>
+          <tbody>
+            {(["Nothing", "One amount for everyone", "Age-band table", "Cushion's amount", "Whole 9-in-10 cushion"] as const).map((k) => (
+              <tr key={k} className={`border-b border-rule ${k === "Cushion's amount" ? "bg-ledger-soft font-semibold" : ""}`}>
+                <td className="py-2 pr-3 align-top">{k}</td>
+                {Object.values(fsa.rates).map((r) => { const x = r.results[k]; return <td key={r.rate} className="py-2 pr-3 align-top whitespace-nowrap"><span className="block">net {x.meanNet < 0 ? "−" : ""}${Math.abs(x.meanNet).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span><span className="block font-normal text-muted">avg amount {usd(x.meanAmount)}</span><span className="block font-normal text-muted">{(x.shareLosing * 100).toFixed(0)}% lost some</span></td>; })}
+              </tr>
+            ))}
+          </tbody>
+        </table></div>
+        <p className="mt-3 text-[15px]">At the 22% bracket, Cushion&apos;s amount came out ahead of one amount for everyone by ${fsa.rates["22% bracket + FICA"].results.gainOverOneAmount.mean.toFixed(2)} a person (95% interval ${fsa.rates["22% bracket + FICA"].results.gainOverOneAmount.ci95[0].toFixed(2)} to ${fsa.rates["22% bracket + FICA"].results.gainOverOneAmount.ci95[1].toFixed(2)}, 500 bootstrap resamples of people). The gains are small in dollars because most people in this group spend little out of pocket, so the best amount is small. The larger finding is the last row: putting the whole 9-in-10 cushion into an FSA lost money for {(fsa.rates["22% bracket + FICA"].results["Whole 9-in-10 cushion"].shareLosing * 100).toFixed(0)}% of people, {usd(-fsa.rates["22% bracket + FICA"].results["Whole 9-in-10 cushion"].meanNet)} on average. The cushion belongs in savings you can reach; only a slice of it belongs in an FSA.</p>
+        <p className="mt-2 text-sm text-muted">Reproduce: <code>python3 scripts/fsa_backtest.py ./meps</code> (writes <code>model/fsa-backtest.json</code>). MEPS out-of-pocket spending excludes over-the-counter purchases, which an FSA can also pay for, so real FSA spending can run a little higher.</p>
+      </section>
 
       <section className="opener mt-12">
         <h2 className="text-2xl font-bold">Limitations and risks</h2>

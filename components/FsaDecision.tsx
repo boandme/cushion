@@ -1,7 +1,9 @@
 "use client";
+import Link from "next/link";
 import { useMemo, useState } from "react";
 import { MODEL, route, type Profile } from "@/lib/model";
 import { FEDERAL_RATES, FICA, FSA_CARRYOVER_2026, FSA_LIMIT_2026, fsaPlan } from "@/lib/fsa";
+import backtest from "@/model/fsa-backtest.json";
 
 const usd = (x: number) => `${Math.round(x) < 0 ? "−" : ""}$${Math.abs(Math.round(x)).toLocaleString("en-US")}`;
 const pct = (p: number, d = 0) => `${(p * 100).toFixed(d)}%`;
@@ -104,6 +106,7 @@ export function FsaDecision({ profile, target }: { profile: Profile; target: num
           </table>
         </div>
         <p className="mt-2 text-sm text-muted">Tax saved = amount × {(rate * 100).toFixed(2)}%. Expected lost = the average, over people like you, of the amount minus the carryover minus what they spent, when that is above zero.{target > FSA_LIMIT_2026 ? ` The savings target is above the ${usd(FSA_LIMIT_2026)} limit, so that row uses the limit.` : ""}</p>
+        <p className="mt-3 text-[15px]">Tested on 2023, a year the model never saw: for adults with private plans at the 22% bracket, this way of choosing averaged ${backtest.rates["22% bracket + FICA"].results["Cushion's amount"].meanNet.toFixed(2)} ahead a person, against ${backtest.rates["22% bracket + FICA"].results["One amount for everyone"].meanNet.toFixed(2)} for one amount for everyone; putting the whole 9-in-10 cushion in lost money for {(backtest.rates["22% bracket + FICA"].results["Whole 9-in-10 cushion"].shareLosing * 100).toFixed(0)}% of them. <Link className="underline" href="/evaluation">The test</Link>.</p>
         <div className="no-print mt-4"><NetChart curve={plan.curve} best={best.election} bestNet={best.net} /></div>
         <ul className="mt-3 list-disc space-y-1 pl-5 text-sm text-muted">
           <li>Check your plan: some give a grace period of up to 2½ months instead of a carryover, some neither. An FSA can&apos;t sit beside a regular HSA.</li>

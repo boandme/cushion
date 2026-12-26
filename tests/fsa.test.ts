@@ -59,3 +59,15 @@ describe("FSA election", () => {
     void u;
   });
 });
+
+import bt from "@/model/fsa-backtest.json";
+describe("FSA backtest on 2023", () => {
+  it("Cushion's amount beats one amount for everyone at every rate, and the whole cushion loses money", () => {
+    for (const r of Object.values(bt.rates)) {
+      expect(r.results["Cushion's amount"].meanNet).toBeGreaterThan(r.results["One amount for everyone"].meanNet);
+      expect(r.results.gainOverOneAmount.ci95[0]).toBeGreaterThan(0);
+      expect(r.results["Whole 9-in-10 cushion"].meanNet).toBeLessThan(0);
+    }
+    expect(bt.test).toBe(2023);
+  });
+});

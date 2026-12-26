@@ -38,6 +38,14 @@ python3 scripts/train.py ./meps
 Writes `model/cushion-tree.json` (the deployed tree, refit on 2022–2023) and `model/evaluation.json` (model
 selection on 2021→2022, final test 2021–2022→2023, baselines, bootstrap, calibration, subgroups).
 
+## Test the FSA amount (optional)
+
+```bash
+python3 scripts/fsa_backtest.py ./meps   # writes model/fsa-backtest.json
+```
+
+Chooses each 2023 adult's FSA amount from a model trained on 2021–2022 and scores it against what they really paid in 2023, beside simpler ways of choosing.
+
 ## What's where
 
 - `scripts/train.py`: data loading, features, baselines, model selection, out-of-time test, export

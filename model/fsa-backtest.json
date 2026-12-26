@@ -1,0 +1,127 @@
+{
+ "test": 2023,
+ "train": [
+  2021,
+  2022
+ ],
+ "people": 6952,
+ "who": "adults 18-64 with private coverage",
+ "limit": 3400,
+ "carryover": 0,
+ "rates": {
+  "12% bracket + FICA": {
+   "rate": 0.1965,
+   "oneAmount": 0,
+   "results": {
+    "Nothing": {
+     "meanAmount": 0,
+     "meanNet": 0.0,
+     "shareLosing": 0.0
+    },
+    "One amount for everyone": {
+     "meanAmount": 0,
+     "meanNet": 0.0,
+     "shareLosing": 0.0
+    },
+    "Age-band table": {
+     "meanAmount": 16,
+     "meanNet": 0.7,
+     "shareLosing": 0.059
+    },
+    "Cushion's amount": {
+     "meanAmount": 47,
+     "meanNet": 3.4,
+     "shareLosing": 0.104
+    },
+    "Whole 9-in-10 cushion": {
+     "meanAmount": 2268,
+     "meanNet": -1118.1,
+     "shareLosing": 0.881
+    },
+    "gainOverOneAmount": {
+     "mean": 3.4,
+     "ci95": [
+      2.6,
+      4.1
+     ]
+    }
+   }
+  },
+  "22% bracket + FICA": {
+   "rate": 0.2965,
+   "oneAmount": 49,
+   "results": {
+    "Nothing": {
+     "meanAmount": 0,
+     "meanNet": 0.0,
+     "shareLosing": 0.0
+    },
+    "One amount for everyone": {
+     "meanAmount": 49,
+     "meanNet": 3.0,
+     "shareLosing": 0.277
+    },
+    "Age-band table": {
+     "meanAmount": 65,
+     "meanNet": 4.9,
+     "shareLosing": 0.281
+    },
+    "Cushion's amount": {
+     "meanAmount": 100,
+     "meanNet": 11.8,
+     "shareLosing": 0.219
+    },
+    "Whole 9-in-10 cushion": {
+     "meanAmount": 2268,
+     "meanNet": -891.2,
+     "shareLosing": 0.881
+    },
+    "gainOverOneAmount": {
+     "mean": 8.8,
+     "ci95": [
+      7.4,
+      10.2
+     ]
+    }
+   }
+  },
+  "24% bracket + 5% state + FICA": {
+   "rate": 0.3665,
+   "oneAmount": 101,
+   "results": {
+    "Nothing": {
+     "meanAmount": 0,
+     "meanNet": 0.0,
+     "shareLosing": 0.0
+    },
+    "One amount for everyone": {
+     "meanAmount": 101,
+     "meanNet": 9.3,
+     "shareLosing": 0.343
+    },
+    "Age-band table": {
+     "meanAmount": 119,
+     "meanNet": 12.3,
+     "shareLosing": 0.338
+    },
+    "Cushion's amount": {
+     "meanAmount": 160,
+     "meanNet": 23.0,
+     "shareLosing": 0.292
+    },
+    "Whole 9-in-10 cushion": {
+     "meanAmount": 2268,
+     "meanNet": -732.5,
+     "shareLosing": 0.881
+    },
+    "gainOverOneAmount": {
+     "mean": 13.7,
+     "ci95": [
+      11.8,
+      15.7
+     ]
+    }
+   }
+  }
+ }
+}
