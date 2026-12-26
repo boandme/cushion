@@ -54,8 +54,8 @@ export function FsaDecision({ profile, target }: { profile: Profile; target: num
     <div>
       <h2 className="text-xl font-bold">Where to keep it: how much to put in a health FSA</h2>
       <div className="opener mt-2">
-        <p className="text-[15px] text-muted">An employer&apos;s health FSA takes money from your pay before tax, up to {usd(FSA_LIMIT_2026)} in 2026. Unspent money at the end of the plan year is lost, apart from up to {usd(FSA_CARRYOVER_2026)} if your plan allows a carryover. Every dollar set aside saves your tax rate; it costs you only if you end up not spending it. Cushion weighs the two with the spending of people like you.</p>
-        <div className="mt-4 grid gap-4 sm:grid-cols-3">
+        <p className="text-[15px] text-muted print:hidden">An employer&apos;s health FSA takes money from your pay before tax, up to {usd(FSA_LIMIT_2026)} in 2026. Unspent money at the end of the plan year is lost, apart from up to {usd(FSA_CARRYOVER_2026)} if your plan allows a carryover. Every dollar set aside saves your tax rate; it costs you only if you end up not spending it. Cushion weighs the two with the spending of people like you.</p>
+        <div className="mt-4 grid gap-4 sm:grid-cols-3 print:hidden">
           <label className="block text-[15px] font-semibold">Federal tax bracket
             <select className="field mt-1" value={fed} onChange={(e) => setFed(Number(e.target.value))}>
               {FEDERAL_RATES.map((r) => <option key={r} value={r}>{pct(r)}</option>)}
@@ -72,14 +72,15 @@ export function FsaDecision({ profile, target }: { profile: Profile; target: num
           </label>
         </div>
 
-        <p className="mt-5 text-lg font-bold">
+        <p className="mt-5 text-lg font-bold print:mt-1">
           Set aside about <span className="fig bg-mark px-1">{usd(best.election)}</span>. On average that saves <span className="fig">{usd(best.taxSaved)}</span> in tax and loses <span className="fig">{usd(best.expectedLost)}</span> unspent, <span className="fig">{usd(best.net)}</span> ahead.
         </p>
-        <p className="mt-1 text-[15px]">
+        <p className="hidden text-sm print:block">At {pct(fed)} federal and {(stateRate * 100).toFixed(1)}% state tax plus 7.65% Social Security and Medicare, {carry ? `with a ${usd(carry)} carryover` : "with no carryover"}; unspent money above any carryover is lost. Check your plan&apos;s rules.</p>
+        <p className="mt-1 text-[15px] print:hidden">
           Why there: each extra dollar saves <span className="fig">{(rate * 100).toFixed(2)}</span> cents ({pct(fed)} federal + {(stateRate * 100).toFixed(1)}% state + 7.65% Social Security and Medicare) and is lost only if your year&apos;s spending ends below {carry ? `the amount minus the ${usd(carry)} carryover` : "the amount"}. For people like you that chance reaches {pct(rate, 1)} at <span className="fig">{usd(best.election)}</span>{best.election >= FSA_LIMIT_2026 ? ", above the legal limit, so the limit is the best amount" : ""}; past it, a dollar is more likely lost than worth its tax saving.
         </p>
 
-        <ul className="mt-4 border-t-2 border-ink text-[15px] sm:hidden">
+        <ul className="mt-4 border-t-2 border-ink text-[15px] sm:hidden print:hidden">
           {plan.options.map((o) => (
             <li key={o.label} className={`border-b border-rule px-1 py-2 ${o.label === "The best amount" ? "bg-ledger-soft" : ""}`}>
               <p className="font-semibold">{o.label}: <span className="fig">{usd(o.election)}</span></p>
@@ -88,7 +89,7 @@ export function FsaDecision({ profile, target }: { profile: Profile; target: num
             </li>
           ))}
         </ul>
-        <div className="mt-4 hidden sm:block">
+        <div className="mt-4 hidden sm:block print:hidden">
           <table className="w-full text-left text-[15px]">
             <caption className="sr-only">Three amounts to set aside, side by side</caption>
             <thead><tr className="border-b-2 border-ink"><th className="py-2 font-semibold">Set aside</th><th className="py-2 text-right font-semibold">Tax saved</th><th className="py-2 text-right font-semibold">Expected lost</th><th className="py-2 text-right font-semibold">Net, on average</th><th className="py-2 text-right font-semibold">Chance of losing some</th></tr></thead>
@@ -105,15 +106,15 @@ export function FsaDecision({ profile, target }: { profile: Profile; target: num
             </tbody>
           </table>
         </div>
-        <p className="mt-2 text-sm text-muted">Tax saved = amount × {(rate * 100).toFixed(2)}%. Expected lost = the average, over people like you, of the amount minus the carryover minus what they spent, when that is above zero.{target > FSA_LIMIT_2026 ? ` The savings target is above the ${usd(FSA_LIMIT_2026)} limit, so that row uses the limit.` : ""}</p>
-        <p className="mt-3 text-[15px]">Tested on 2023, a year the model never saw: for adults with private plans at the 22% bracket, this way of choosing averaged ${backtest.rates["22% bracket + FICA"].results["Cushion's amount"].meanNet.toFixed(2)} ahead a person, against ${backtest.rates["22% bracket + FICA"].results["One amount for everyone"].meanNet.toFixed(2)} for one amount for everyone; putting the whole 9-in-10 cushion in lost money for {(backtest.rates["22% bracket + FICA"].results["Whole 9-in-10 cushion"].shareLosing * 100).toFixed(0)}% of them. <Link className="underline" href="/evaluation">The test</Link>.</p>
+        <p className="mt-2 text-sm text-muted print:hidden">Tax saved = amount × {(rate * 100).toFixed(2)}%. Expected lost = the average, over people like you, of the amount minus the carryover minus what they spent, when that is above zero.{target > FSA_LIMIT_2026 ? ` The savings target is above the ${usd(FSA_LIMIT_2026)} limit, so that row uses the limit.` : ""}</p>
+        <p className="mt-3 text-[15px] print:hidden">Tested on 2023, a year the model never saw: for adults with private plans at the 22% bracket, this way of choosing averaged ${backtest.rates["22% bracket + FICA"].results["Cushion's amount"].meanNet.toFixed(2)} ahead a person, against ${backtest.rates["22% bracket + FICA"].results["One amount for everyone"].meanNet.toFixed(2)} for one amount for everyone; putting the whole 9-in-10 cushion in lost money for {(backtest.rates["22% bracket + FICA"].results["Whole 9-in-10 cushion"].shareLosing * 100).toFixed(0)}% of them. <Link className="underline" href="/evaluation">The test</Link>.</p>
         <div className="no-print mt-4"><NetChart curve={plan.curve} best={best.election} bestNet={best.net} /></div>
-        <ul className="mt-3 list-disc space-y-1 pl-5 text-sm text-muted">
+        <ul className="mt-3 list-disc space-y-1 pl-5 text-sm text-muted print:hidden">
           <li>Check your plan: some give a grace period of up to 2½ months instead of a carryover, some neither. An FSA can&apos;t sit beside a regular HSA.</li>
           <li>The spending here is what people paid themselves in 2022 and 2023. Some costs an FSA can pay for may not be in it. Social Security tax stops above its yearly wage cap.</li>
           <li>Keep the rest of the cushion where you can reach it: an FSA only pays for care, and only for this plan year.</li>
         </ul>
-        <p className="mt-2 text-sm text-muted">Sources: IRS Rev. Proc. 2025-32, section 3.15 (2026 limit {usd(FSA_LIMIT_2026)}, carryover {usd(FSA_CARRYOVER_2026)}); IRS Publication 969 (use-it-or-lose-it, no income or employment tax); IRS Topic 751 (6.2% and 1.45%).</p>
+        <p className="mt-2 text-sm text-muted print:hidden">Sources: IRS Rev. Proc. 2025-32, section 3.15 (2026 limit {usd(FSA_LIMIT_2026)}, carryover {usd(FSA_CARRYOVER_2026)}); IRS Publication 969 (use-it-or-lose-it, no income or employment tax); IRS Topic 751 (6.2% and 1.45%).</p>
       </div>
     </div>
   );
