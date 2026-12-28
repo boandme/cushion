@@ -31,6 +31,9 @@ const REGION_LABEL = ["", "Northeast", "Midwest", "South", "West"];
 /** "woman" or "man", and "girl" or "boy" under 18, so a household of a parent and a child reads right. */
 const person = (age: number, female: boolean) => (age < 18 ? (female ? "girl" : "boy") : female ? "woman" : "man");
 
+/** At headline size a monospace comma takes a whole cell ("$3 ,726"); pull it in. */
+const tightCommas = (t: string) => t.split(",").flatMap((part, i) => (i ? [<span key={i} className="-mx-[0.2em]">,</span>, part] : [part]));
+
 export default function Estimator() {
   const [p, setP] = useState<Profile>(DEFAULT);
   const [savings, setSavings] = useState("1000");
@@ -173,8 +176,8 @@ export default function Estimator() {
               <div>
                 <p className="text-2xl font-bold leading-snug sm:text-[1.7rem]">
                   {target.basis === "p90"
-                    ? <>Save toward <span className="fig bg-mark px-1">{usd(target.amount)}</span>. That covered a year of out-of-pocket health costs for 9 in 10 people like you.</>
-                    : <>Save toward <span className="fig bg-mark px-1">{usd(target.amount)}</span>, your plan&apos;s out-of-pocket maximum. It is lower than the {usd(est.cushions.p90)} that covered 9 in 10 people like you, and it caps covered, in-network care for the plan year.</>}
+                    ? <>Save toward <span className="fig bg-mark px-1">{tightCommas(usd(target.amount))}</span>. That covered a year of out-of-pocket health costs for 9 in 10 people like you.</>
+                    : <>Save toward <span className="fig bg-mark px-1">{tightCommas(usd(target.amount))}</span>, your plan&apos;s out-of-pocket maximum. It is lower than the {usd(est.cushions.p90)} that covered 9 in 10 people like you, and it caps covered, in-network care for the plan year.</>}
                 </p>
                 <div className="sheet mt-6 p-4 sm:p-6">
                   <h2 className="text-lg font-bold">Your savings target</h2>
