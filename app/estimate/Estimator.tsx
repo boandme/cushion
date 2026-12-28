@@ -283,7 +283,7 @@ export default function Estimator() {
                   {members.length > 0 && (
                     <>
                       <div className="mt-4">{members.map((m, i) => <div key={i} className="lrow"><span><span className="text-muted">{i + 1}.</span> {m.label}</span><span className="lead" /><span className="fig">{house ? usd(house.perMember[i]?.p90 ?? 0) : "…"}</span><button type="button" className="no-print ml-1 text-[14px] underline" aria-label={`Remove person ${i + 1}, ${m.label}`} onClick={() => removeMember(i)}>Remove</button></div>)}</div>
-                      {members.length === 1 && <p className="mt-3 text-[15px] text-muted">Change the answers for the next person and add them to see the household total.</p>}
+                      {members.length === 1 && <p className="mt-3 text-[15px] text-muted">Now change the answers above for the next person and add them to see the household total. Every answer carries over from this person, so a child added next would still have their conditions until you untick them.</p>}
                       {house && members.length > 1 && <p className="mt-3 text-lg">Together: a cushion of <strong className="fig">{usd(house.cushions.p90)}</strong> covers 9 in 10 simulated years (half under {usd(house.cushions.p50)}).{house.pExceed !== null && <> With {usd(Number(savings) || 0)} saved, about <strong>{pct(house.pExceed)}</strong> of years would need more.</>}</p>}
                       {house && members.length > 1 && (
                         <label className="no-print mt-4 block max-w-xs font-semibold">Family yearly max ($)<input className="field fig" inputMode="numeric" placeholder="optional" aria-describedby="fam-hint" value={familyMax} onChange={(e) => setFamilyMax(dollars(e.target.value))} />
