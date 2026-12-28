@@ -56,10 +56,13 @@ export default function About() {
       </p>
 
       <h2 className="opener mt-10 text-2xl font-bold">Reproduce</h2>
-      <pre tabIndex={0} className="mt-2 overflow-x-auto bg-ink p-4 text-sm text-white">{`# download h233dta.zip, h243dta.zip, h251dta.zip from meps.ahrq.gov and unzip into ./meps
+      <pre tabIndex={0} className="mt-2 overflow-x-auto bg-ink p-4 text-sm text-white">{`# download h233dta.zip, h243dta.zip and h251dta.zip
+# from meps.ahrq.gov and unzip them into ./meps
 pip install pandas numpy scikit-learn pyreadstat
-python3 scripts/train.py ./meps      # writes model/cushion-tree.json and model/evaluation.json
-python3 scripts/fsa_backtest.py ./meps   # writes model/fsa-backtest.json
+# writes model/cushion-tree.json and model/evaluation.json
+python3 scripts/train.py ./meps
+# writes model/fsa-backtest.json
+python3 scripts/fsa_backtest.py ./meps
 npm install && npm test && npm run dev`}</pre>
       <p className="mt-2 text-sm text-muted"><code>data/sample_meps_2023.csv</code> holds 300 records of model inputs and outcomes from the 2023 public-use file, with the leaf the deployed model assigns, so the web model can be checked against the Python one without downloading MEPS.</p>
 
