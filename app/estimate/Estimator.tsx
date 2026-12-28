@@ -73,7 +73,7 @@ export default function Estimator() {
   const copyLink = async () => {
     const f = shownFor ?? { p, sv: savings, mx: oopMax };
     const url = `${window.location.origin}${window.location.pathname}?${answersToQuery(f.p as Parameters<typeof answersToQuery>[0], f.sv, f.mx)}`;
-    try { await navigator.clipboard.writeText(url); setLinkNote("Link copied. It holds these answers, so share it only with people you'd show them to."); }
+    try { await navigator.clipboard.writeText(url); setLinkNote(`Link copied. It holds these answers${members.length ? " for one person; the household is not in the link" : ""}. Share it only with people you'd show them to.`); }
     catch { setLinkNote(url); }
   };
 
