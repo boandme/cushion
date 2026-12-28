@@ -179,6 +179,7 @@ export default function Estimator() {
                     ? <>Save toward <span className="fig bg-mark px-1">{tightCommas(usd(target.amount))}</span>. That covered a year of out-of-pocket health costs for 9 in 10 people like you.</>
                     : <>Save toward <span className="fig bg-mark px-1">{tightCommas(usd(target.amount))}</span>, your plan&apos;s out-of-pocket maximum. It is lower than the {usd(est.cushions.p90)} that covered 9 in 10 people like you, and it caps covered, in-network care for the plan year.</>}
                 </p>
+                {p.coverage === "uninsured" && <p className="mt-3 border-l-4 border-[#a3261b] pl-3 text-[15px]">People uninsured all year used little care in the survey, so what they paid is low. That doesn&apos;t make going without coverage cheap: with no plan, nothing caps the bill when something serious happens.</p>}
                 <div className="sheet mt-6 p-4 sm:p-6">
                   <h2 className="text-lg font-bold">Your savings target</h2>
                   <div className="opener mt-3">
