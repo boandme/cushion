@@ -48,7 +48,7 @@ export function ExceedChart({ curve, marks }: { curve: Pt[]; marks: { x: number;
         <text x={narrow ? x(curve[4].x) + 6 : x(curve[3].x) + 8} y={narrow ? y(curve[4].exceed) - 10 : y(curve[3].exceed) - 8} fontSize="13" fontWeight={600} fill="#1d5b45" stroke="#f3f5f2" strokeWidth={4} paintOrder="stroke">People like you</text>
         {curve.map((p, i) => {
           const x0 = i ? (x(curve[i - 1].x) + x(p.x)) / 2 : L, x1 = i < curve.length - 1 ? (x(p.x) + x(curve[i + 1].x)) / 2 : W - R;
-          return <rect key={i} x={x0} y={T} width={x1 - x0} height={H - T - B} fill="transparent" onMouseEnter={() => setHover(i)} onMouseLeave={() => setHover(null)} />;
+          return <rect key={i} x={x0} y={T} width={x1 - x0} height={H - T - B} fill="transparent" onMouseEnter={() => setHover(i)} onClick={() => setHover(i)} onPointerLeave={(e) => { if (e.pointerType === "mouse") setHover(null); }} />;
         })}
       </svg>
       {hover !== null && (
