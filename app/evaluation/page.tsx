@@ -10,6 +10,8 @@ const NAMES = Object.keys(ev.test.models) as (keyof typeof ev.test.models)[];
 const TREE = "Cushion model (distribution tree)";
 const LV = ["0.5", "0.75", "0.9", "0.95"] as const;
 
+const FSA_ROWS = ["Nothing", "One amount for everyone", "Age-band table", "Cushion's amount", "Whole 9-in-10 cushion"] as const;
+
 export default function Evaluation() {
   const m = ev.test.models;
   return (
@@ -73,11 +75,19 @@ export default function Evaluation() {
       <section className="opener mt-12">
         <h2 className="text-2xl font-bold">The health FSA amount, tested on 2023</h2>
         <p className="mt-1 text-[15px] text-muted">For each of the {fsa.people.toLocaleString()} {fsa.who} in the 2023 survey, the amount was chosen from a model trained on 2021–2022 only and scored against what that person really paid in 2023: tax saved (amount × rate) minus the amount left unspent, with no carryover and the {usd(fsa.limit)} limit. Averages per person, survey-weighted.</p>
-        <div className="overflow-x-auto" tabIndex={0} role="region" aria-label="FSA backtest table"><table className="mt-4 w-full min-w-[640px] text-left text-[15px] tabular">
+        <div className="sm:hidden">
+          {Object.entries(fsa.rates).map(([label, r]) => (
+            <div key={r.rate} className="mt-5">
+              <h3 className="border-b-2 border-ink pb-1 font-semibold">{label}</h3>
+              <ul>{FSA_ROWS.map((k) => { const x = r.results[k]; return <li key={k} className={`border-b border-rule py-2 text-[15px] ${k === "Cushion's amount" ? "bg-ledger-soft font-semibold" : ""}`}><span className="block">{k}</span><span className="tabular block">net {x.meanNet < 0 ? "−" : ""}${Math.abs(x.meanNet).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} · <span className="font-normal text-muted">avg amount {usd(x.meanAmount)} · {(x.shareLosing * 100).toFixed(0)}% lost some</span></span></li>; })}</ul>
+            </div>
+          ))}
+        </div>
+        <div className="hidden overflow-x-auto sm:block print:block" tabIndex={0} role="region" aria-label="FSA backtest table"><table className="mt-4 w-full min-w-[640px] text-left text-[15px] tabular">
           <caption className="sr-only">Average amount, average net and share who lost money, by way of choosing, at three tax rates</caption>
           <thead><tr className="border-b-2 border-ink"><th className="py-2 pr-3 font-semibold">How the amount is chosen</th>{Object.keys(fsa.rates).map((r) => <th key={r} className="pr-3 font-semibold">{r}</th>)}</tr></thead>
           <tbody>
-            {(["Nothing", "One amount for everyone", "Age-band table", "Cushion's amount", "Whole 9-in-10 cushion"] as const).map((k) => (
+            {FSA_ROWS.map((k) => (
               <tr key={k} className={`border-b border-rule ${k === "Cushion's amount" ? "bg-ledger-soft font-semibold" : ""}`}>
                 <td className="py-2 pr-3 align-top">{k}</td>
                 {Object.values(fsa.rates).map((r) => { const x = r.results[k]; return <td key={r.rate} className="py-2 pr-3 align-top whitespace-nowrap"><span className="block">net {x.meanNet < 0 ? "−" : ""}${Math.abs(x.meanNet).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span><span className="block font-normal text-muted">avg amount {usd(x.meanAmount)}</span><span className="block font-normal text-muted">{(x.shareLosing * 100).toFixed(0)}% lost some</span></td>; })}
