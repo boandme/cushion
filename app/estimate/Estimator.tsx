@@ -269,10 +269,10 @@ export default function Estimator() {
                 )}
               </div>
 
-              <div className="no-print">
+              <div className={house && members.length > 1 ? "" : "no-print"}>
                 <h2 className="text-xl font-bold">Household</h2>
                 <div className="opener mt-3">
-                  <p>Add this person, change the answers for the next person, and add again. Cushion adds up 20,000 simulated years.</p>
+                  <p className="no-print">Add this person, change the answers for the next person, and add again. Cushion adds up 20,000 simulated years.</p>
                   <div className="mt-3 flex flex-wrap gap-3">
                     <button ref={addRef} type="button" className="btn btn-plain" onClick={addMember} disabled={members.length >= 8}>Add this person to the household</button>
                     {members.length > 0 && <button type="button" className="btn btn-plain" onClick={() => { setMembers([]); setHouse(null); }}>Clear household</button>}
@@ -283,8 +283,11 @@ export default function Estimator() {
                       {members.length === 1 && <p className="mt-3 text-[15px] text-muted">Change the answers for the next person and add them to see the household total.</p>}
                       {house && members.length > 1 && <p className="mt-3 text-lg">Together: a cushion of <strong className="fig">{usd(house.cushions.p90)}</strong> covers 9 in 10 simulated years (half under {usd(house.cushions.p50)}).{house.pExceed !== null && <> With {usd(Number(savings) || 0)} saved, about <strong>{pct(house.pExceed)}</strong> of years would need more.</>}</p>}
                       {house && members.length > 1 && (
-                        <label className="mt-4 block max-w-xs font-semibold">Family yearly max ($)<input className="field fig" inputMode="numeric" placeholder="optional" aria-describedby="fam-hint" value={familyMax} onChange={(e) => setFamilyMax(dollars(e.target.value))} />
+                        <label className="no-print mt-4 block max-w-xs font-semibold">Family yearly max ($)<input className="field fig" inputMode="numeric" placeholder="optional" aria-describedby="fam-hint" value={familyMax} onChange={(e) => setFamilyMax(dollars(e.target.value))} />
                           <span id="fam-hint" className="mt-1 block text-[14px] font-normal text-muted">The family out-of-pocket maximum on your plan, if you know it.</span></label>
+                      )}
+                      {house && members.length > 1 && Number(familyMax) > 0 && (
+                        <p className="print-only mt-3">Family out-of-pocket maximum: <span className="fig">{usd(Number(familyMax))}</span></p>
                       )}
                       {house && members.length > 1 && (() => {
                         const t = savingsTarget(house.cushions.p90, Number(familyMax) || null);
