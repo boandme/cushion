@@ -16,7 +16,7 @@ function NetChart({ curve, best, bestNet }: { curve: { e: number; net: number }[
     const m = window.matchMedia("(max-width: 639px)"); const on = () => setNarrow(m.matches);
     on(); m.addEventListener("change", on); return () => m.removeEventListener("change", on);
   }, []);
-  const W = narrow ? 360 : 560, H = narrow ? 218 : 210, l = narrow ? 70 : 56, r = 14, t = 30, b = 36, fs = narrow ? 14 : 12;
+  const W = narrow ? 360 : 560, H = narrow ? 218 : 216, l = narrow ? 70 : 56, r = 14, t = 30, b = 36, fs = narrow ? 14 : 12;
   const lo = Math.min(0, ...curve.map((c) => c.net)), hi = Math.max(10, ...curve.map((c) => c.net));
   const x = (e: number) => l + (e / FSA_LIMIT_2026) * (W - l - r);
   const y = (v: number) => t + ((hi - v) / (hi - lo)) * (H - t - b);
@@ -24,8 +24,8 @@ function NetChart({ curve, best, bestNet }: { curve: { e: number; net: number }[
   return (
     <svg viewBox={`0 0 ${W} ${H}`} className="block h-auto w-full max-w-[560px]" role="img" aria-label={`Expected net saving by amount set aside. Highest, ${usd(bestNet)}, at ${usd(best)}.`}>
       <line x1={l} x2={W - r} y1={y(0)} y2={y(0)} stroke="#18241f" />
-      {(narrow ? [0, 1000] : [0, 1000, 2000]).map((e) => <text key={e} x={x(e)} y={H - (narrow ? 20 : 14)} textAnchor="middle" fontSize={fs} className="fig" fill="#46534c">{usd(e)}</text>)}
-      <text x={x(FSA_LIMIT_2026)} y={H - (narrow ? 20 : 14)} textAnchor="end" fontSize={fs} className="fig" fill="#46534c">limit {usd(FSA_LIMIT_2026)}</text>
+      {(narrow ? [0, 1000] : [0, 1000, 2000]).map((e) => <text key={e} x={x(e)} y={H - (narrow ? 20 : 18)} textAnchor="middle" fontSize={fs} className="fig" fill="#46534c">{usd(e)}</text>)}
+      <text x={x(FSA_LIMIT_2026)} y={H - (narrow ? 20 : 18)} textAnchor="end" fontSize={fs} className="fig" fill="#46534c">limit {usd(FSA_LIMIT_2026)}</text>
       {y(0) - y(hi) > 16 && <text x={l - 6} y={y(hi) + 4} textAnchor="end" fontSize={fs} className="fig" fill="#46534c">{usd(hi)}</text>}
       <text x={l - 6} y={y(0) + 4} textAnchor="end" fontSize={fs} className="fig" fill="#46534c">$0</text>
       {lo < 0 && <text x={l - 6} y={y(lo) + 4} textAnchor="end" fontSize={fs} className="fig" fill="#a3261b">{usd(lo)}</text>}
@@ -33,7 +33,7 @@ function NetChart({ curve, best, bestNet }: { curve: { e: number; net: number }[
       <line x1={x(best)} x2={x(best)} y1={y(bestNet)} y2={y(0)} stroke="#b8860b" strokeDasharray="4 3" strokeWidth={1.5} />
       <circle cx={x(best)} cy={y(bestNet)} r={5} fill="#b8860b" />
       <text x={x(best) + (best > FSA_LIMIT_2026 * 0.7 ? -8 : 8)} y={y(bestNet) - 8} textAnchor={best > FSA_LIMIT_2026 * 0.7 ? "end" : "start"} fontSize={fs + 1} fontWeight={700} fill="#18241f">best: {usd(best)}</text>
-      <text x={l} y={H - 3} fontSize={fs} fill="#46534c">amount set aside in the FSA</text>
+      <text x={l} y={H - (narrow ? 3 : 2)} fontSize={fs} fill="#46534c">amount set aside in the FSA</text>
     </svg>
   );
 }
