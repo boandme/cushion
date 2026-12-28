@@ -1,7 +1,7 @@
 /** Reliability plot: stated level vs share of test-year people at or below the predicted amount.
  *  Drawn 360 wide so its 13-14 px labels stay about that size on a phone; at most 420 px wide on larger screens. */
 export function Calibration({ pts }: { pts: { level: number; observed: number }[] }) {
-  const W = 360, H = 320, L = 50, R = 16, T = 14, B = 44, lo = 0.5;
+  const W = 360, H = 320, L = 62, R = 16, T = 14, B = 44, lo = 0.5;
   const s = (v: number) => (v - lo) / (1 - lo);
   const x = (v: number) => L + s(v) * (W - L - R), y = (v: number) => T + (1 - s(v)) * (H - T - B);
   const P = pts.filter((p) => p.level >= lo);
@@ -11,11 +11,11 @@ export function Calibration({ pts }: { pts: { level: number; observed: number }[
         <g key={v}>
           <line x1={L} x2={W - R} y1={y(v)} y2={y(v)} stroke="#e3e9e5" />
           <text x={L - 6} y={y(v) + 4} textAnchor="end" fontSize="13" fill="#46534c">{Math.round(v * 100)}%</text>
-          <text x={x(v)} y={H - B + 16} textAnchor="middle" fontSize="13" fill="#46534c">{Math.round(v * 100)}%</text>
+          <text x={v === lo ? x(v) - 4 : x(v)} y={H - B + 16} textAnchor={v === lo ? "start" : "middle"} fontSize="13" fill="#46534c">{Math.round(v * 100)}%</text>
         </g>
       ))}
       <text x={(L + W - R) / 2} y={H - 6} textAnchor="middle" fontSize="14" fill="#46534c">Stated level (cushion for this share of people)</text>
-      <text x={12} y={T + 2} fontSize="14" fill="#46534c" transform={`rotate(-90 12 ${T + 2})`} textAnchor="end">Observed in 2023</text>
+      <text x={14} y={(T + H - B) / 2} fontSize="14" fill="#46534c" transform={`rotate(-90 14 ${(T + H - B) / 2})`} textAnchor="middle">Observed in 2023</text>
       <line x1={x(lo)} y1={y(lo)} x2={x(1)} y2={y(1)} stroke="#7d8a83" strokeDasharray="4 4" />
       <text x={x(0.93)} y={y(0.97) - 4} fontSize="13" fill="#46534c" textAnchor="end">perfect</text>
       <path d={P.map((p, i) => `${i ? "L" : "M"}${x(p.level)},${y(p.observed)}`).join(" ")} fill="none" stroke="#1d5b45" strokeWidth={2} />
