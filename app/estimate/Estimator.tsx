@@ -28,6 +28,9 @@ const COV_LABEL: Record<Coverage, string> = { private: "Private plan", medicare:
 const INCOME_LABEL = ["", "Below the poverty line", "100 to 125% of the poverty line", "125 to 200% of the poverty line", "200 to 400% of the poverty line", "400% of the poverty line or more"];
 const REGION_LABEL = ["", "Northeast", "Midwest", "South", "West"];
 
+/** "woman" or "man", and "girl" or "boy" under 18, so a household of a parent and a child reads right. */
+const person = (age: number, female: boolean) => (age < 18 ? (female ? "girl" : "boy") : female ? "woman" : "man");
+
 export default function Estimator() {
   const [p, setP] = useState<Profile>(DEFAULT);
   const [savings, setSavings] = useState("1000");
@@ -78,7 +81,7 @@ export default function Estimator() {
     if (r.ok) setHouse(j); else setErr(j.error);
   };
   const addMember = () => {
-    const label = `${p.age}-year-old, ${{ public: "Medicaid/public", private: "private plan", medicare: "Medicare", uninsured: "uninsured" }[p.coverage]}${p.conditions.length ? `, ${p.conditions.length} condition${p.conditions.length > 1 ? "s" : ""}` : ""}`;
+    const label = `${p.age}-year-old ${person(p.age, p.female)}, ${{ public: "Medicaid/public", private: "private plan", medicare: "Medicare", uninsured: "uninsured" }[p.coverage]}${p.conditions.length ? `, ${p.conditions.length} condition${p.conditions.length > 1 ? "s" : ""}` : ""}`;
     const list = [...members, { ...p, label }].slice(0, 8);
     setMembers(list); void runHouse(list);
   };
@@ -163,7 +166,7 @@ export default function Estimator() {
             <>
               <div className="print-only">
                 <p className="text-2xl font-bold">Cushion estimate <span className="text-base font-normal">printed {new Date().toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" })}</span></p>
-                <p>For: {p.age}-year-old {p.female ? "woman" : "man"}, {REGION_LABEL[p.region]}, {COV_LABEL[p.coverage]}, {INCOME_LABEL[p.income]}, health {HEALTH[p.health - 1].toLowerCase()}, mental health {HEALTH[p.mental - 1].toLowerCase()}{condNames.length ? `, ${condNames.join(", ").toLowerCase()}` : ", none of the listed conditions"}. Saved: {usd(have)}.{est.oopMax ? ` Plan out-of-pocket maximum: ${usd(est.oopMax.amount)}.` : ""}</p>
+                <p>For: {p.age}-year-old {person(p.age, p.female)}, {REGION_LABEL[p.region]}, {COV_LABEL[p.coverage]}, {INCOME_LABEL[p.income]}, health {HEALTH[p.health - 1].toLowerCase()}, mental health {HEALTH[p.mental - 1].toLowerCase()}{condNames.length ? `, ${condNames.join(", ").toLowerCase()}` : ", none of the listed conditions"}. Saved: {usd(have)}.{est.oopMax ? ` Plan out-of-pocket maximum: ${usd(est.oopMax.amount)}.` : ""}</p>
                 <p className="mt-1">Source: Medical Expenditure Panel Survey 2022 and 2023, out-of-pocket costs for care and prescriptions, not premiums. Educational estimate, not advice.</p>
               </div>
 
