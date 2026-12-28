@@ -130,7 +130,7 @@ export default function Estimator() {
           </div>
           <label className="block font-semibold">Health coverage
             <select className="field" value={p.coverage} onChange={(e) => set("coverage", e.target.value as Coverage)}>
-              <option value="private">Private (employer or marketplace)</option><option value="medicare">Medicare (with or without supplement)</option>
+              <option value="private">Private (employer or marketplace)</option><option value="medicare">Medicare, any supplement</option>
               <option value="public">Medicaid or other public coverage</option><option value="uninsured">Uninsured all year</option>
             </select>
           </label>

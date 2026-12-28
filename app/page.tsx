@@ -2,6 +2,7 @@ import Link from "next/link";
 import ev from "@/model/evaluation.json";
 import { estimate, savingsGap, MODEL, route, type Profile } from "@/lib/model";
 import { pct1 } from "@/lib/format";
+import { answersToQuery } from "@/lib/link";
 import { FICA, fsaPlan } from "@/lib/fsa";
 
 const usd = (x: number) => `$${Math.round(x).toLocaleString("en-US")}`;
@@ -60,17 +61,17 @@ export default function Home() {
       <section className="border-y border-rule bg-sheet">
         <div className="mx-auto max-w-6xl px-4 py-12">
           <h2 className="text-2xl font-bold sm:text-3xl">One number for everyone is wrong for most people</h2>
-          <p className="mt-2 max-w-3xl text-muted">What people paid out of pocket in a year, by who they are. The thick bar ends where 9 in 10 were covered; the thin line runs to 19 in 20.</p>
+          <p className="mt-2 max-w-3xl text-muted">What people paid out of pocket in a year, by who they are. The thick bar ends where 9 in 10 were covered; the thin line runs to 19 in 20. Open a row to see its full estimate.</p>
           <table className="mt-6 w-full text-left">
             <caption className="sr-only">Cushion that covered half, 9 in 10 and 19 in 20 people like each example</caption>
             <thead>
               <tr className="border-b-2 border-ink text-[15px]"><th className="py-2 pr-4 font-semibold">People like this</th><th className="hidden py-2 font-semibold md:table-cell">Spread</th><th className="py-2 pl-4 text-right font-semibold">9 in 10 under</th></tr>
             </thead>
             <tbody>
-              {rows.map(({ label, r }) => (
+              {rows.map(({ label, p, r }) => (
                 <tr key={label} className="border-b border-rule align-middle">
                   <td className="py-3 pr-4">
-                    {label}
+                    <Link href={`/estimate?${answersToQuery(p, "", "")}`} className="underline decoration-rule underline-offset-4 hover:decoration-ink">{label}</Link>
                     <svg className="mt-2 block h-3 w-full md:hidden" viewBox="0 0 100 12" preserveAspectRatio="none" aria-hidden="true">
                       <rect x="0" y="2" width={(r.cushions.p90 / max) * 100} height="8" fill="#1d5b45" />
                       <rect x={(r.cushions.p90 / max) * 100} y="5.5" width={((r.cushions.p95 - r.cushions.p90) / max) * 100} height="1" fill="#18241f" />
