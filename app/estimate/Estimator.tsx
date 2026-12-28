@@ -2,7 +2,7 @@
 import { savingsGap, savingsTarget } from "@/lib/model";
 import { dollars } from "@/lib/format";
 import { apiFetch } from "@/lib/api-client";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { answersToQuery, queryToAnswers } from "@/lib/link";
 import { ExceedChart } from "@/components/ExceedChart";
 import { FsaDecision } from "@/components/FsaDecision";
@@ -81,6 +81,12 @@ export default function Estimator() {
     const label = `${p.age}-year-old, ${{ public: "Medicaid/public", private: "private plan", medicare: "Medicare", uninsured: "uninsured" }[p.coverage]}${p.conditions.length ? `, ${p.conditions.length} condition${p.conditions.length > 1 ? "s" : ""}` : ""}`;
     const list = [...members, { ...p, label }].slice(0, 8);
     setMembers(list); void runHouse(list);
+  };
+  const addRef = useRef<HTMLButtonElement>(null);
+  const removeMember = (i: number) => {
+    const list = members.filter((_, j) => j !== i);
+    setMembers(list); void runHouse(list);
+    addRef.current?.focus();
   };
 
 
@@ -268,13 +274,14 @@ export default function Estimator() {
                 <div className="opener mt-3">
                   <p>Add this person, change the answers for the next person, and add again. Cushion adds up 20,000 simulated years.</p>
                   <div className="mt-3 flex flex-wrap gap-3">
-                    <button type="button" className="btn btn-plain" onClick={addMember} disabled={members.length >= 8}>Add this person to the household</button>
+                    <button ref={addRef} type="button" className="btn btn-plain" onClick={addMember} disabled={members.length >= 8}>Add this person to the household</button>
                     {members.length > 0 && <button type="button" className="btn btn-plain" onClick={() => { setMembers([]); setHouse(null); }}>Clear household</button>}
                   </div>
                   {members.length > 0 && (
                     <>
-                      <div className="mt-4">{members.map((m, i) => <div key={i} className="lrow"><span>{m.label}</span><span className="lead" /><span className="fig">{house ? usd(house.perMember[i]?.p90 ?? 0) : "…"}</span></div>)}</div>
-                      {house && <p className="mt-3 text-lg">Together: a cushion of <strong className="fig">{usd(house.cushions.p90)}</strong> covers 9 in 10 simulated years (half under {usd(house.cushions.p50)}).{house.pExceed !== null && <> With {usd(Number(savings) || 0)} saved, about <strong>{pct(house.pExceed)}</strong> of years would need more.</>}</p>}
+                      <div className="mt-4">{members.map((m, i) => <div key={i} className="lrow"><span><span className="text-muted">{i + 1}.</span> {m.label}</span><span className="lead" /><span className="fig">{house ? usd(house.perMember[i]?.p90 ?? 0) : "…"}</span><button type="button" className="no-print ml-1 text-[14px] underline" aria-label={`Remove person ${i + 1}, ${m.label}`} onClick={() => removeMember(i)}>Remove</button></div>)}</div>
+                      {members.length === 1 && <p className="mt-3 text-[15px] text-muted">Change the answers for the next person and add them to see the household total.</p>}
+                      {house && members.length > 1 && <p className="mt-3 text-lg">Together: a cushion of <strong className="fig">{usd(house.cushions.p90)}</strong> covers 9 in 10 simulated years (half under {usd(house.cushions.p50)}).{house.pExceed !== null && <> With {usd(Number(savings) || 0)} saved, about <strong>{pct(house.pExceed)}</strong> of years would need more.</>}</p>}
                       {house && members.length > 1 && (
                         <label className="mt-4 block max-w-xs font-semibold">Family yearly max ($)<input className="field fig" inputMode="numeric" placeholder="optional" aria-describedby="fam-hint" value={familyMax} onChange={(e) => setFamilyMax(dollars(e.target.value))} />
                           <span id="fam-hint" className="mt-1 block text-[14px] font-normal text-muted">The family out-of-pocket maximum on your plan, if you know it.</span></label>
