@@ -1,11 +1,12 @@
-/** Reliability plot: stated level vs share of test-year people at or below the predicted amount. */
+/** Reliability plot: stated level vs share of test-year people at or below the predicted amount.
+ *  Drawn 360 wide so its 13-14 px labels stay about that size on a phone; at most 420 px wide on larger screens. */
 export function Calibration({ pts }: { pts: { level: number; observed: number }[] }) {
-  const W = 420, H = 320, L = 50, R = 16, T = 14, B = 44, lo = 0.5;
+  const W = 360, H = 320, L = 50, R = 16, T = 14, B = 44, lo = 0.5;
   const s = (v: number) => (v - lo) / (1 - lo);
   const x = (v: number) => L + s(v) * (W - L - R), y = (v: number) => T + (1 - s(v)) * (H - T - B);
   const P = pts.filter((p) => p.level >= lo);
   return (
-    <svg viewBox={`0 0 ${W} ${H}`} className="h-auto w-full" role="img" aria-label="Calibration on the 2023 test year: stated level against observed share">
+    <svg viewBox={`0 0 ${W} ${H}`} className="h-auto w-full max-w-[420px]" role="img" aria-label="Calibration on the 2023 test year: stated level against observed share">
       {[0.5, 0.6, 0.7, 0.8, 0.9, 1].map((v) => (
         <g key={v}>
           <line x1={L} x2={W - R} y1={y(v)} y2={y(v)} stroke="#e3e9e5" />
