@@ -20,7 +20,15 @@ export default function Evaluation() {
       <section className="opener mt-8">
         <h2 className="text-2xl font-bold">Test year 2023 against baselines</h2>
         <p className="mt-1 text-[15px] text-muted">Pinball loss measures how far a predicted percentile is from what people actually spent, penalising misses on the wrong side more (lower is better). Coverage is the share of people who spent at or below the predicted amount; it should match the level. All numbers use the MEPS survey weights.</p>
-        <div className="overflow-x-auto" tabIndex={0} role="region" aria-label="Test results table"><table className="mt-4 w-full min-w-[720px] text-left text-[15px] tabular">
+        <div className="sm:hidden">
+          {LV.map((t) => (
+            <div key={t} className="mt-5">
+              <h3 className="border-b-2 border-ink pb-1 font-semibold">{Number(t) * 100}th percentile</h3>
+              <ul>{NAMES.map((n) => <li key={n} className={`border-b border-rule py-2 text-[15px] ${n === TREE ? "bg-ledger-soft font-semibold" : ""}`}><span className="block">{n}</span><span className="tabular block">loss {m[n][t].pinball.toFixed(0)} · {(m[n][t].coverage * 100).toFixed(1)}% covered · <span className="font-normal text-muted">avg {usd(m[n][t].meanCushion)}</span></span></li>)}</ul>
+            </div>
+          ))}
+        </div>
+        <div className="hidden overflow-x-auto sm:block print:block" tabIndex={0} role="region" aria-label="Test results table"><table className="mt-4 w-full min-w-[720px] text-left text-[15px] tabular">
           <caption className="sr-only">Pinball loss, coverage and average cushion by model and level</caption>
           <thead><tr className="border-b-2 border-ink"><th className="py-2 pr-3 font-semibold">Model</th>{LV.map((t) => <th key={t} className="pr-3 font-semibold">{Number(t) * 100}th percentile</th>)}</tr></thead>
           <tbody>
