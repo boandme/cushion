@@ -258,7 +258,7 @@ export default function Estimator() {
                     <p className="mt-1 text-[15px] text-muted">If one answer were different, you would land in another group. These are what those groups paid, not a forecast of what a change would do for you.</p>
                     <table className="mt-3 w-full text-[15px]">
                       <caption className="sr-only">The 9-in-10 cushion for the group you would be in if one answer were different</caption>
-                      <thead><tr className="border-b-2 border-ink text-left"><th scope="col" className="py-2 font-semibold">If you answered</th><th scope="col" className="fig py-2 pl-2 text-right font-semibold">9 in 10</th><th scope="col" className="fig py-2 pl-2 text-right font-semibold">Change</th></tr></thead>
+                      <thead><tr className="border-b-2 border-ink text-left"><th scope="col" className="py-2 font-semibold">If you answered</th><th scope="col" className="py-2 pl-2 text-right font-semibold">9 in 10</th><th scope="col" className="py-2 pl-2 text-right font-semibold">Change</th></tr></thead>
                       <tbody>
                         <tr className="border-b border-line"><th scope="row" className="py-2 text-left font-normal">as you did</th><td className="fig py-2 pl-2 text-right font-semibold">{usd(est.cushions.p90)}</td><td className="fig py-2 pl-2 text-right text-muted">&nbsp;</td></tr>
                         {est.moves.map((m) => (
