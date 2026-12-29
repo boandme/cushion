@@ -1,6 +1,7 @@
 "use client";
 import { savingsGap, savingsTarget } from "@/lib/model";
 import { dollars } from "@/lib/format";
+import { tightCommas } from "@/components/tightCommas";
 import { apiFetch } from "@/lib/api-client";
 import { useEffect, useRef, useState } from "react";
 import { answersToQuery, queryToAnswers } from "@/lib/link";
@@ -31,8 +32,6 @@ const REGION_LABEL = ["", "Northeast", "Midwest", "South", "West"];
 /** "woman" or "man", and "girl" or "boy" under 18, so a household of a parent and a child reads right. */
 const person = (age: number, female: boolean) => (age < 18 ? (female ? "girl" : "boy") : female ? "woman" : "man");
 
-/** At headline size a monospace comma takes a whole cell ("$3 ,726"); pull it in. */
-const tightCommas = (t: string) => t.split(",").flatMap((part, i) => (i ? [<span key={i} className="-mx-[0.2em]">,</span>, part] : [part]));
 
 export default function Estimator() {
   const [p, setP] = useState<Profile>(DEFAULT);

@@ -2,6 +2,7 @@ import Link from "next/link";
 import ev from "@/model/evaluation.json";
 import { estimate, savingsGap, MODEL, route, type Profile } from "@/lib/model";
 import { pct1 } from "@/lib/format";
+import { tightCommas } from "@/components/tightCommas";
 import { answersToQuery } from "@/lib/link";
 import { FICA, fsaPlan } from "@/lib/fsa";
 
@@ -83,7 +84,7 @@ export default function Home() {
                       <rect x={(r.cushions.p90 / max) * 100} y="7.5" width={((r.cushions.p95 - r.cushions.p90) / max) * 100} height="1" fill="#18241f" />
                     </svg>
                   </td>
-                  <td className="fig py-3 pl-4 text-right text-lg font-semibold">{usd(r.cushions.p90)}</td>
+                  <td className="fig py-3 pl-4 text-right text-lg font-semibold">{tightCommas(usd(r.cushions.p90))}</td>
                 </tr>
               ))}
             </tbody>
@@ -102,7 +103,7 @@ export default function Home() {
               [`${usd(y23.p50)} / ${usd(y23.p90)}`, "median and 90th-percentile yearly out-of-pocket spending in MEPS 2023. Planning on the typical year leaves the costly one uncovered."],
             ].map(([n, t]) => (
               <div key={n} className="border-b border-rule py-3 sm:grid sm:grid-cols-[10rem_1fr] sm:gap-4">
-                <dt className="fig text-xl font-semibold text-ledger">{n}</dt><dd className="text-[15px]">{t}</dd>
+                <dt className="fig text-xl font-semibold text-ledger">{tightCommas(n)}</dt><dd className="text-[15px]">{t}</dd>
               </div>
             ))}
           </dl>
