@@ -13,7 +13,7 @@ const SAMPLE_SAVINGS = 1000;
 const EXAMPLES: { label: string; p: Profile }[] = [
   { label: "28, private plan, excellent health", p: { age: 28, female: false, region: 4, income: 4, coverage: "private", health: 1, mental: 1, conditions: [] } },
   { label: "52, private plan, high blood pressure and cholesterol", p: SAMPLE },
-  { label: "70, Medicare, diabetes and arthritis", p: { age: 70, female: true, region: 2, income: 3, coverage: "medicare", health: 4, mental: 3, conditions: ["DIABDX_M18", "ARTHDX", "HIBPDX"] } },
+  { label: "70, Medicare, diabetes, arthritis and high blood pressure", p: { age: 70, female: true, region: 2, income: 3, coverage: "medicare", health: 4, mental: 3, conditions: ["DIABDX_M18", "ARTHDX", "HIBPDX"] } },
   { label: "35, uninsured, good health", p: { age: 35, female: false, region: 3, income: 3, coverage: "uninsured", health: 3, mental: 2, conditions: [] } },
 ];
 
