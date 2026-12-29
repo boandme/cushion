@@ -111,7 +111,7 @@ export default function Estimator() {
         </p>
       )}
       <div className="mt-6 grid gap-8 lg:grid-cols-[360px_1fr]">
-        <form className="sheet space-y-4 self-start p-4 sm:p-6" onSubmit={(e) => {
+        <form noValidate className="sheet space-y-4 self-start p-4 sm:p-6" onSubmit={(e) => {
           e.preventDefault();
           setShown("mine");
           void run().then(() => {
@@ -121,10 +121,10 @@ export default function Estimator() {
         }} aria-label="Your answers">
           <h2 className="text-lg font-bold">Your answers</h2>
           <div className="grid grid-cols-2 gap-3">
-            <label className="font-semibold">Age<input className="field" type="number" min={0} max={85} value={ageText} aria-describedby={ageMissing || p.age > 85 || p.age < 0 ? "age-note" : undefined} onChange={(e) => { const t = e.target.value; setAgeText(t); if (t.trim() !== "" && Number.isFinite(Number(t))) set("age", Number(t)); }} />
+            <div><label className="font-semibold">Age<input className="field" type="number" min={0} max={85} value={ageText} aria-describedby={ageMissing || p.age > 85 || p.age < 0 ? "age-note" : undefined} onChange={(e) => { const t = e.target.value; setAgeText(t); if (t.trim() !== "" && Number.isFinite(Number(t))) set("age", Number(t)); }} /></label>
               {ageMissing && <span id="age-note" className="mt-1 block text-[14px] font-normal text-muted">Enter an age.</span>}
               {!ageMissing && p.age > 85 && <span id="age-note" className="mt-1 block text-[14px] font-normal text-muted">Counted as 85: the survey records every age above 85 as 85.</span>}
-              {!ageMissing && p.age < 0 && <span id="age-note" className="mt-1 block text-[14px] font-normal text-muted">Counted as 0.</span>}</label>
+              {!ageMissing && p.age < 0 && <span id="age-note" className="mt-1 block text-[14px] font-normal text-muted">Counted as 0.</span>}</div>
             <label className="font-semibold">Sex<select className="field" value={p.female ? "f" : "m"} onChange={(e) => set("female", e.target.value === "f")}><option value="f">Female</option><option value="m">Male</option></select></label>
           </div>
           <label className="block font-semibold">Health coverage
