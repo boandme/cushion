@@ -54,7 +54,7 @@ export function fsaPlan(d: Dist, rate: number, carryover: number, target: number
     options: [
       option(d, "Nothing in an FSA", 0, rate, carryover),
       option(d, "The best amount", best, rate, carryover),
-      option(d, "The whole savings target", target, rate, carryover),
+      option(d, target > FSA_LIMIT_2026 ? "Target, up to the limit" : "The whole savings target", target, rate, carryover),
     ],
     curve: Array.from({ length: 35 }, (_, i) => (i * FSA_LIMIT_2026) / 34).map((e) => ({ e, net: option(d, "", e, rate, carryover).net })),
   };

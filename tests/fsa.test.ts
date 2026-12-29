@@ -49,6 +49,10 @@ describe("FSA election", () => {
     expect(p.options[1].net).toBeGreaterThanOrEqual(p.options[2].net - 1e-9);
     expect(p.options[2].election).toBeLessThanOrEqual(FSA_LIMIT_2026);
   });
+  it("names the target row as capped when the target is above the limit", () => {
+    expect(fsaPlan(d, 0.2965, 0, 3726).options[2].label).toBe("Target, up to the limit");
+    expect(fsaPlan(d, 0.2965, 0, 2000).options[2].label).toBe("The whole savings target");
+  });
   it("matches a hand check on a uniform spending distribution", () => {
     // S uniform on [0, 1000]: E[forfeit at E=600] = 600²/2000 = 180, best at rate 0.3 = 300
     const u: Dist = { q: [0, 1000], levels: [0, 1] } as Dist;
