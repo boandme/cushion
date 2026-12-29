@@ -60,7 +60,7 @@ export function FsaDecision({ profile, target }: { profile: Profile; target: num
     <div>
       <h2 className="text-xl font-bold">Where to keep it: how much to put in a health FSA</h2>
       <div className="opener mt-2">
-        <p className="text-[15px] text-muted print:hidden">An employer&apos;s health FSA takes money from your pay before tax, up to {usd(FSA_LIMIT_2026)} in 2026. Unspent money at the end of the plan year is lost, apart from up to {usd(FSA_CARRYOVER_2026)} if your plan allows a carryover. Every dollar set aside saves your tax rate; it costs you only if you end up not spending it. Cushion weighs the two with the spending of people like you.</p>
+        <p className="text-[15px] text-muted print:hidden">{profile.age < 18 ? <>A child can&apos;t have an FSA of their own, but a parent&apos;s health FSA can pay for a child&apos;s care, so this is how much of a parent&apos;s FSA to set aside for this child, at the parent&apos;s tax rate. </> : null}An employer&apos;s health FSA takes money from {profile.age < 18 ? "the parent's" : "your"} pay before tax, up to {usd(FSA_LIMIT_2026)} in 2026. Unspent money at the end of the plan year is lost, apart from up to {usd(FSA_CARRYOVER_2026)} if your plan allows a carryover. Every dollar set aside saves your tax rate; it costs you only if you end up not spending it. Cushion weighs the two with the spending of people like you.</p>
         <div className="mt-4 grid gap-4 sm:grid-cols-3 print:hidden">
           <label className="block text-[15px] font-semibold">Federal tax bracket
             <select className="field mt-1" value={fed} onChange={(e) => setFed(Number(e.target.value))}>
