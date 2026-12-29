@@ -283,6 +283,7 @@ export default function Estimator() {
                     <button ref={addRef} type="button" className="btn btn-plain" onClick={addMember} disabled={members.length >= 8}>Add this person to the household</button>
                     {members.length > 0 && <button type="button" className="btn btn-plain" onClick={() => { setMembers([]); setHouse(null); }}>Clear household</button>}
                   </div>
+                  {members.length >= 8 && <p className="mt-2 text-[15px] text-muted">A household here holds up to 8 people. Remove someone to add another.</p>}
                   {members.length > 0 && (
                     <>
                       <div className="mt-4">{members.map((m, i) => <div key={i} className="lrow"><span><span className="text-muted">{i + 1}.</span> {m.label}</span><span className="lead" /><span className="fig">{house ? usd(house.perMember[i]?.p90 ?? 0) : "…"}</span><button type="button" className="no-print ml-1 text-[14px] underline" aria-label={`Remove person ${i + 1}, ${m.label}`} onClick={() => removeMember(i)}>Remove</button></div>)}</div>
