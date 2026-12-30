@@ -6,6 +6,6 @@ export async function POST(req: Request) {
   if (!Array.isArray(body.members) || !body.members.length) return Response.json({ error: "Add at least one household member." }, { status: 400 });
   if (body.members.length > 8) return Response.json({ error: "Up to 8 household members." }, { status: 400 });
   const members = body.members.map(parseProfile);
-  const savings = body.savings === undefined || body.savings === "" ? undefined : Math.max(0, Number(body.savings) || 0);
+  const savings = body.savings === undefined || body.savings === "" ? undefined : Math.floor(Math.max(0, Number(body.savings) || 0));
   return Response.json(household(members, { savings, draws: 20000, seed: 2026 }));
 }

@@ -1,4 +1,5 @@
 import { parseProfile, type Profile } from "./model";
+import { wholeDollars } from "./format";
 
 /**
  * The answers as a short query string, for a link the person copies on purpose (to share with a partner, or to
@@ -9,8 +10,8 @@ export function answersToQuery(p: Profile, savings: string, oopMax: string): str
     a: String(p.age), s: p.female ? "f" : "m", r: String(p.region), i: String(p.income), c: p.coverage,
     h: String(p.health), m: String(p.mental), d: p.conditions.join("."),
   });
-  if (savings) q.set("sv", savings.replace(/[^0-9]/g, ""));
-  if (oopMax) q.set("mx", oopMax.replace(/[^0-9]/g, ""));
+  if (wholeDollars(savings)) q.set("sv", wholeDollars(savings));
+  if (wholeDollars(oopMax)) q.set("mx", wholeDollars(oopMax));
   return q.toString();
 }
 

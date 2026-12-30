@@ -1,6 +1,6 @@
 "use client";
 import { savingsGap, savingsTarget } from "@/lib/model";
-import { dollars } from "@/lib/format";
+import { dollars, wholeDollars } from "@/lib/format";
 import { tightCommas } from "@/components/tightCommas";
 import { apiFetch } from "@/lib/api-client";
 import { useEffect, useRef, useState } from "react";
@@ -288,17 +288,17 @@ export default function Estimator() {
                     <>
                       <div className="mt-4">{members.map((m, i) => <div key={i} className="lrow"><span><span className="text-muted">{i + 1}.</span> {m.label}</span><span className="lead" /><span className="fig">{house ? usd(house.perMember[i]?.p90 ?? 0) : "…"}</span><button type="button" className="no-print ml-1 text-[14px] underline" aria-label={`Remove person ${i + 1}, ${m.label}`} onClick={() => removeMember(i)}>Remove</button></div>)}</div>
                       {members.length === 1 && <p className="mt-3 text-[15px] text-muted">Now change the answers above for the next person and add them to see the household total. Every answer carries over from this person, so a child added next would still have their conditions until you untick them.</p>}
-                      {house && members.length > 1 && <p className="mt-3 text-lg">Together: a cushion of <strong className="fig">{usd(house.cushions.p90)}</strong> covers 9 in 10 simulated years (half under {usd(house.cushions.p50)}).{house.pExceed !== null && <> With {usd(Number(savings) || 0)} saved, about <strong>{pct(house.pExceed)}</strong> of years would need more.</>}</p>}
+                      {house && members.length > 1 && <p className="mt-3 text-lg">Together: a cushion of <strong className="fig">{usd(house.cushions.p90)}</strong> covers 9 in 10 simulated years (half under {usd(house.cushions.p50)}).{house.pExceed !== null && <> With {usd(Number(wholeDollars(savings)) || 0)} saved, about <strong>{pct(house.pExceed)}</strong> of years would need more.</>}</p>}
                       {house && members.length > 1 && (
                         <label className="no-print mt-4 block max-w-xs font-semibold">Family yearly max ($)<input className="field fig" inputMode="numeric" placeholder="optional" aria-describedby="fam-hint" value={familyMax} onChange={(e) => setFamilyMax(dollars(e.target.value))} />
                           <span id="fam-hint" className="mt-1 block text-[14px] font-normal text-muted">The family out-of-pocket maximum on your plan, if you know it.</span></label>
                       )}
-                      {house && members.length > 1 && Number(familyMax) > 0 && (
-                        <p className="print-only mt-3">Family out-of-pocket maximum: <span className="fig">{usd(Number(familyMax))}</span></p>
+                      {house && members.length > 1 && Number(wholeDollars(familyMax)) > 0 && (
+                        <p className="print-only mt-3">Family out-of-pocket maximum: <span className="fig">{usd(Number(wholeDollars(familyMax)))}</span></p>
                       )}
                       {house && members.length > 1 && (() => {
-                        const t = savingsTarget(house.cushions.p90, Number(familyMax) || null);
-                        const hg = savingsGap(Number(savings) || 0, t.amount, months);
+                        const t = savingsTarget(house.cushions.p90, Number(wholeDollars(familyMax)) || null);
+                        const hg = savingsGap(Number(wholeDollars(savings)) || 0, t.amount, months);
                         return <>
                           <p className="mt-3 border-y-2 border-ink py-2 text-lg">{hg.covered ? <>Household savings already cover the {t.basis === "oopMax" ? "family out-of-pocket maximum" : "9-in-10 household cushion"}.</> : <>Household target: <strong className="fig">{usd(t.amount)}</strong>. Still to save: <strong className="fig">{usd(hg.gap)}</strong>, about <strong className="fig">{usd(hg.monthly)}</strong> a month for {months} months.</>}</p>
                           {t.basis === "oopMax" && <p className="mt-2 text-[15px] text-muted">The target is your family maximum of {usd(t.amount)}, which is lower than the 9-in-10 household cushion of {usd(house.cushions.p90)}. The maximum covers in-network, covered care in one plan year; out-of-network or uncovered care and premiums are extra.</p>}
