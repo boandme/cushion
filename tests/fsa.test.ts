@@ -14,6 +14,17 @@ describe("FSA election", () => {
     expect(FSA_LIMIT_2026).toBe(3400);
     expect(FSA_CARRYOVER_2026).toBe(680);
   });
+  it("never suggests more than the plan's out-of-pocket maximum can use (spending stops there)", () => {
+    const free = bestElection(d, 0.2965, 0);
+    const capped: Dist = { ...d, cap: 50 };
+    expect(free).toBeGreaterThan(50);
+    expect(bestElection(capped, 0.2965, 0)).toBe(50);
+    expect(bestElection(capped, 0.2965, 680)).toBe(730);
+    expect(chanceOfForfeit(capped, 100, 0)).toBe(1);
+    expect(expectedForfeit(capped, 100, 0)).toBeCloseTo(expectedForfeit(d, 50, 0) + 50, 0);
+    // a maximum above the best amount changes nothing
+    expect(bestElection({ ...d, cap: 5000 }, 0.2965, 0)).toBe(free);
+  });
   it("forfeits nothing at or below the carryover", () => {
     expect(expectedForfeit(d, 500, 680)).toBe(0);
     expect(chanceOfForfeit(d, 680, 680)).toBe(0);

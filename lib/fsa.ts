@@ -11,7 +11,9 @@ export const FSA_CARRYOVER_2026 = 680;
 export const FICA = 0.0765;
 export const FEDERAL_RATES = [0.1, 0.12, 0.22, 0.24, 0.32, 0.35, 0.37];
 
-export type Dist = { q: number[]; levels: number[] };
+/** `cap`: the plan's out-of-pocket maximum, if given; the year's spending can't go past it. */
+export type Dist = { q: number[]; levels: number[]; cap?: number };
+const F = (d: Dist, s: number) => (d.cap !== undefined && s > d.cap ? 1 : cdf(d.q, d.levels, s));
 
 /** Expected dollars forfeited when electing E with carryover c: E[max(0, E − c − S)] = ∫₀^{E−c} F(s) ds. */
 export function expectedForfeit(d: Dist, election: number, carryover: number, step = 5): number {
@@ -20,14 +22,14 @@ export function expectedForfeit(d: Dist, election: number, carryover: number, st
   let sum = 0;
   for (let s = 0; s < top; s += step) {
     const w = Math.min(step, top - s);
-    sum += cdf(d.q, d.levels, s + w / 2) * w;
+    sum += F(d, s + w / 2) * w;
   }
   return sum;
 }
 
 /** Chance of losing any money: spending below the election minus the carryover. */
 export const chanceOfForfeit = (d: Dist, election: number, carryover: number) =>
-  election - carryover <= 0 ? 0 : cdf(d.q, d.levels, election - carryover);
+  election - carryover <= 0 ? 0 : F(d, election - carryover);
 
 export type Option = { label: string; election: number; taxSaved: number; expectedLost: number; net: number; pLose: number };
 
@@ -44,7 +46,8 @@ export function option(d: Dist, label: string, election: number, rate: number, c
  * P(S < E − c) = rate:  E* = c + Q(rate), capped at the legal limit.
  */
 export function bestElection(d: Dist, rate: number, carryover: number): number {
-  return Math.min(FSA_LIMIT_2026, Math.round(carryover + quantile(d.q, d.levels, Math.min(0.99, Math.max(0, rate)))));
+  const q = quantile(d.q, d.levels, Math.min(0.99, Math.max(0, rate)));
+  return Math.min(FSA_LIMIT_2026, Math.round(carryover + (d.cap !== undefined ? Math.min(d.cap, q) : q)));
 }
 
 export function fsaPlan(d: Dist, rate: number, carryover: number, target: number) {

@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { MODEL, route, type Profile } from "@/lib/model";
-import { FEDERAL_RATES, FICA, FSA_CARRYOVER_2026, FSA_LIMIT_2026, fsaPlan } from "@/lib/fsa";
+import { FEDERAL_RATES, FICA, FSA_CARRYOVER_2026, FSA_LIMIT_2026, bestElection, fsaPlan } from "@/lib/fsa";
 import backtest from "@/model/fsa-backtest.json";
 
 const usd = (x: number) => `${Math.round(x) < 0 ? "−" : ""}$${Math.abs(Math.round(x)).toLocaleString("en-US")}`;
@@ -38,15 +38,17 @@ function NetChart({ curve, best, bestNet }: { curve: { e: number; net: number }[
   );
 }
 
-export function FsaDecision({ profile, target }: { profile: Profile; target: number }) {
+export function FsaDecision({ profile, target, oopMax }: { profile: Profile; target: number; oopMax?: number }) {
   const [fed, setFed] = useState(0.22);
   const [stateText, setStateText] = useState("0");
   const [carry, setCarry] = useState(0);
   const stateRate = Math.max(0, Math.min(15, Number(stateText) || 0)) / 100;
   const rate = fed + stateRate + FICA;
-  const dist = useMemo(() => ({ q: (MODEL.nodes[route(profile).leafIndex] as { q: number[] }).q, levels: MODEL.levels }), [profile]);
+  const dist = useMemo(() => ({ q: (MODEL.nodes[route(profile).leafIndex] as { q: number[] }).q, levels: MODEL.levels, cap: oopMax }), [profile, oopMax]);
   const plan = useMemo(() => fsaPlan(dist, rate, carry, target), [dist, rate, carry, target]);
   const best = plan.options[1];
+  // the plan's maximum caps the best amount (spending can't pass it) only when it is below where the chance reaches the tax rate
+  const capped = oopMax !== undefined && best.election < FSA_LIMIT_2026 && best.election === Math.round(carry + oopMax) && bestElection({ q: dist.q, levels: dist.levels }, rate, carry) > best.election;
 
   if (profile.coverage !== "private")
     return (
@@ -83,7 +85,9 @@ export function FsaDecision({ profile, target }: { profile: Profile; target: num
         </p>
         <p className="hidden text-sm print:block">At {pct(fed)} federal and {+(stateRate * 100).toFixed(1)}% state tax plus 7.65% Social Security and Medicare, {carry ? `with a ${usd(carry)} carryover` : "with no carryover"}; unspent money above any carryover is lost. Check your plan&apos;s rules.</p>
         <p className="mt-1 text-[15px] print:hidden">
-          Why there: each extra dollar saves <span className="fig">{(rate * 100).toFixed(2)}</span> cents ({pct(fed)} federal + {+(stateRate * 100).toFixed(1)}% state + 7.65% Social Security and Medicare) and is lost only if your year&apos;s spending ends below {carry ? `the amount minus the ${usd(carry)} carryover` : "the amount"}. For people like you that chance reaches {pct(rate, 1)} at <span className="fig">{usd(best.election)}</span>{best.election >= FSA_LIMIT_2026 ? ", above the legal limit, so the limit is the best amount" : ""}; past it, a dollar is more likely lost than worth its tax saving.
+          Why there: each extra dollar saves <span className="fig">{(rate * 100).toFixed(2)}</span> cents ({pct(fed)} federal + {+(stateRate * 100).toFixed(1)}% state + 7.65% Social Security and Medicare) and is lost only if your year&apos;s spending ends below {carry ? `the amount minus the ${usd(carry)} carryover` : "the amount"}. {capped
+            ? <> Your plan&apos;s out-of-pocket maximum of <span className="fig">{usd(oopMax as number)}</span> stops your spending there, before that chance reaches {pct(rate, 1)}, so past <span className="fig">{usd(best.election)}</span> a dollar could not be spent{carry ? " beyond the carryover" : ""}.</>
+            : <> For people like you that chance reaches {pct(rate, 1)} at <span className="fig">{usd(best.election)}</span>{best.election >= FSA_LIMIT_2026 ? ", above the legal limit, so the limit is the best amount" : ""}; past it, a dollar is more likely lost than worth its tax saving.</>}
         </p>
 
         <ul className="mt-4 border-t-2 border-ink text-[15px] sm:hidden print:hidden">

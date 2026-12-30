@@ -210,7 +210,7 @@ export default function Estimator() {
                 </div>
               </div>
 
-              {shownFor && target && <FsaDecision profile={shownFor.p as ModelProfile} target={target.amount} />}
+              {shownFor && target && <FsaDecision profile={shownFor.p as ModelProfile} target={target.amount} oopMax={est?.oopMax?.amount} />}
 
               <div>
                 <h2 className="text-xl font-bold">What people like you paid in a year</h2>
