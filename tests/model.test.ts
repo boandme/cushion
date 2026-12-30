@@ -76,6 +76,11 @@ describe("estimates", () => {
     const p = parseProfile({ age: 300, coverage: "gold", income: -4, conditions: ["DIABDX_M18", "hack"], health: "x" });
     expect(p).toMatchObject({ age: 85, coverage: "private", income: 1, conditions: ["DIABDX_M18"], health: 2 });
   });
+  it("counts age in completed years, as the survey does (64.6 is 64, not 65)", () => {
+    expect(parseProfile({ age: 64.6 }).age).toBe(64);
+    expect(parseProfile({ age: "45.5" }).age).toBe(45);
+    expect(parseProfile({}).age).toBe(40);
+  });
 });
 
 describe("savingsGap", () => {

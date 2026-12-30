@@ -124,11 +124,12 @@ export function household(members: Profile[], opts: { savings?: number; draws?: 
 
 export function parseProfile(x: unknown): Profile {
   const o = (x ?? {}) as Record<string, unknown>;
+  // age counts completed years (64.6 is 64); the other answers round to the nearest choice
   const int = (v: unknown, lo: number, hi: number, d: number) => { const n = Math.round(Number(v)); return Number.isFinite(n) ? Math.min(hi, Math.max(lo, n)) : d; };
   const cov = ["private", "medicare", "public", "uninsured"].includes(String(o.coverage)) ? (o.coverage as Coverage) : "private";
   const conds = Array.isArray(o.conditions) ? o.conditions.filter((c): c is string => typeof c === "string" && CONDITION_CODES.includes(c)) : [];
   return {
-    age: int(o.age, 0, 85, 40), female: Boolean(o.female), region: int(o.region, 1, 4, 3) as Profile["region"],
+    age: (() => { const n = Math.floor(Number(o.age)); return Number.isFinite(n) ? Math.min(85, Math.max(0, n)) : 40; })(), female: Boolean(o.female), region: int(o.region, 1, 4, 3) as Profile["region"],
     income: int(o.income, 1, 5, 4) as Profile["income"], coverage: cov, health: int(o.health, 1, 5, 2) as Profile["health"],
     mental: int(o.mental, 1, 5, 2) as Profile["mental"], conditions: conds,
   };
