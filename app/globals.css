@@ -92,6 +92,7 @@ input.word::placeholder { color: var(--color-muted); opacity: 1; }
 
 /* bars fill as the line passes them */
 .bar-fill { transition: height .35s ease-out, y .35s ease-out; }
+.held .bar-fill { transition-duration: .06s; }
 @media (prefers-reduced-motion: reduce) { .bar-fill { transition: none; } }
 
 .print-only { display: none; }

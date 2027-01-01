@@ -31,6 +31,8 @@ export function Hundred({ bills, savings, p90, covered, onChange }: { bills: num
   const y = (v: number) => T + (1 - Math.min(v, top) / top) * (H - T - B);
   const bw = (W - L) / bills.length;
   const drag = useRef(false);
+  // while a finger or mouse holds the line the bars follow it closely; a tap or a key lets them fill at their own pace
+  const [held, setHeld] = useState(false);
   const tap = useRef<{ x: number; y: number } | null>(null);
   const fromY = (clientY: number) => {
     const r = ref.current!.getBoundingClientRect();
@@ -59,15 +61,15 @@ export function Hundred({ bills, savings, p90, covered, onChange }: { bills: num
   return (
     // A finger on the line or its handle drags it; a finger anywhere else scrolls the page as usual, and a tap sets the line there.
     // A mouse or pen drags from anywhere on the chart.
-    <div ref={ref} className="relative select-none" style={{ height: H, touchAction: "pan-y" }}
+    <div ref={ref} className={`relative select-none ${held ? "held" : ""}`} style={{ height: H, touchAction: "pan-y" }}
       onPointerDown={(e) => {
         const grab = (e.target as HTMLElement).closest?.("[data-grab]");
         if (e.pointerType === "touch" && !grab) { tap.current = { y: e.clientY, x: e.clientX }; return; }
-        drag.current = true; (e.currentTarget as HTMLElement).setPointerCapture?.(e.pointerId); if (!grab) fromY(e.clientY);
+        drag.current = true; setHeld(true); (e.currentTarget as HTMLElement).setPointerCapture?.(e.pointerId); if (!grab) fromY(e.clientY);
       }}
       onPointerMove={(e) => { if (drag.current) fromY(e.clientY); else if (tap.current && Math.hypot(e.clientX - tap.current.x, e.clientY - tap.current.y) > 10) tap.current = null; }}
-      onPointerUp={(e) => { if (tap.current) fromY(e.clientY); tap.current = null; drag.current = false; }}
-      onPointerCancel={() => { tap.current = null; drag.current = false; }}>
+      onPointerUp={(e) => { if (tap.current) fromY(e.clientY); tap.current = null; drag.current = false; setHeld(false); }}
+      onPointerCancel={() => { tap.current = null; drag.current = false; setHeld(false); }}>
       <svg viewBox={`0 0 ${W} ${H}`} width={W} height={H} className="absolute inset-0 block" role="img"
         aria-label={`100 people like you, from the smallest yearly bill to the largest, ${usd(bills[0])} to ${usd(bills[bills.length - 1])}. ${usd(savings)} covers a full year for ${covered} of them.`}>
         {ticks.map((t) => <g key={t}><line x1={L} x2={W} y1={y(t)} y2={y(t)} stroke="#111" strokeOpacity={0.18} /><text x={L - 6} y={y(t) + 4} textAnchor="end" fontSize={narrow ? 12 : 14} fill="#3d3505" style={{ fontVariantNumeric: "tabular-nums" }}>{t >= 1000 ? `$${t / 1000}k` : `$${t}`}</text></g>)}
