@@ -21,7 +21,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html lang="en">
       <body>
         <a href="#main" className="sr-only z-50 bg-white px-3 py-2 focus:not-sr-only focus:fixed focus:left-2 focus:top-2">Skip to content</a>
-        <div className="lg:grid lg:grid-cols-[15rem_minmax(0,1fr)]">
+        <div className="shell lg:grid lg:grid-cols-[15rem_minmax(0,1fr)]">
           <aside className="toc-rail px-4 pt-4 lg:sticky lg:top-0 lg:h-screen lg:overflow-y-auto lg:pl-6 lg:pt-8">
             <Link href="/" className="text-[34px] font-extrabold leading-none tracking-tight hover:underline lg:text-[44px]">Cushion</Link>
             <nav aria-label="Contents" className="mt-6 hidden lg:block"><Toc /></nav>

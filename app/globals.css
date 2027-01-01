@@ -95,6 +95,9 @@ input.word::placeholder { color: var(--color-muted); opacity: 1; }
   .print-only { display: block !important; }
   body { font-size: 12pt; }
   .sentence { font-size: 20pt; }
+  .shell { display: block !important; }
+  #plan > p:first-child { font-size: 18pt; }
+  main > div > div { padding-left: 0 !important; padding-right: 0 !important; }
   .opener, table { break-inside: avoid; }
   h2, h3 { break-after: avoid; }
 }
