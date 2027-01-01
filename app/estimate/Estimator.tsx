@@ -176,8 +176,7 @@ export default function Estimator() {
           {!ageMissing && p.age > 85 && <p id="age-note">Age counted as 85: the survey records every age above 85 as 85.</p>}
           {!ageMissing && /[.,]\d*[1-9]/.test(ageText) && Number(ageText) >= 0 && p.age <= 85 && <p>Age counted as {p.age}, in whole years.</p>}
           {!ageMissing && Number(ageText) < 0 && <p id="age-note">Age counted as 0.</p>}
-          <p>{shown === null ? "It starts as an example: a 52-year-old woman in the South. " : ""}Household income is measured against the poverty line: for one person the 2026 HHS guideline is $15,960 a year (48 states and DC), so 400% is about $63,840. It rises with household size. Nothing you enter is stored.</p>
-          <p className="flex flex-wrap items-center gap-x-2"><label htmlFor="w-max" className="font-semibold text-ink">Your plan&apos;s yearly out-of-pocket maximum, if you know it: $</label><input id="w-max" className="field !mt-0 !w-36 fig" inputMode="numeric" placeholder="optional" value={oopMax} onChange={(e) => setOopMax(dollars(e.target.value))} /></p>
+          <p>{shown === null ? "It starts as an example: a 52-year-old woman in the South. " : ""}Nothing you enter is stored.</p>
         </div>
         {err && <p className="mt-3 bg-white px-3 py-2 font-semibold text-owed-ink" role="alert">{err}</p>}
       </section>
@@ -195,6 +194,11 @@ export default function Estimator() {
           </div>
         </section>
       )}
+
+      <div className="no-print max-w-3xl space-y-2 px-4 pb-10 text-[16px] sm:px-8">
+        <p className="flex flex-wrap items-center gap-x-2"><label htmlFor="w-max" className="font-semibold">Your plan&apos;s yearly out-of-pocket maximum, if you know it: $</label><input id="w-max" className="field !mt-0 !w-36 fig" inputMode="numeric" placeholder="optional" value={oopMax} onChange={(e) => setOopMax(dollars(e.target.value))} /></p>
+        <p className="text-muted">Household income is measured against the poverty line: for one person the 2026 HHS guideline is $15,960 a year (48 states and DC), so 400% is about $63,840. It rises with household size.</p>
+      </div>
 
       <div className="px-4 pb-16 sm:px-8">
         <section id="result" aria-label="Your plan" className="min-w-0 scroll-mt-4 space-y-12">
