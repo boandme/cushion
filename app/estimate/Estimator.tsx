@@ -61,6 +61,19 @@ function Fit({ text, children }: { text: string; children: ReactNode }) {
 const person = (age: number, female: boolean) => (age < 18 ? (female ? "girl" : "boy") : female ? "woman" : "man");
 
 
+/** One amount as a bar to scale against the 19-in-20 amount: white up to the savings (covered), red beyond (owed). */
+function Spend({ v, top, saved }: { v: number; top: number; saved: number }) {
+  const w = top > 0 ? Math.min(1, v / top) : 0;
+  const cov = v > 0 ? Math.min(1, saved / v) : 1;
+  return (
+    <span className="spend" aria-hidden="true">
+      <span className="spend-bar" style={{ width: `${(w * 100).toFixed(2)}%` }}>
+        {saved <= 0 ? <span className="spend-ink" /> : cov >= 1 ? <span className="spend-cov" /> : <><span className="spend-cov" style={{ width: `${(cov * 100).toFixed(2)}%` }} /><span className="spend-owed" /></>}
+      </span>
+    </span>
+  );
+}
+
 export default function Estimator() {
   const [p, setP] = useState<Profile>(DEFAULT);
   const [savings, setSavings] = useState("1000");
@@ -271,11 +284,12 @@ export default function Estimator() {
                 <h2 className="text-[28px]">What people like you paid in a year</h2>
                 <div className="opener mt-3">
                   {([["Half paid less than", est.cushions.p50], ["3 in 4 paid less than", est.cushions.p75], ["9 in 10 paid less than", est.cushions.p90], ["19 in 20 paid less than", est.cushions.p95]] as const).map(([l, v]) => (
-                    <div key={l} className={`lrow ${l.startsWith("9 in 10") ? "marked font-semibold" : ""}`}><span>{l}</span><span className="lead" /><span className="fig">{usd(v)}</span></div>
+                    <div key={l} className={`lrow lbar ${l.startsWith("9 in 10") ? "marked font-semibold" : ""}`}><span>{l}</span><Spend v={v} top={est.cushions.p95} saved={est.savings?.amount ?? 0} /><span className="fig">{usd(v)}</span></div>
                   ))}
-                  <div className="lrow text-muted"><span>Average</span><span className="lead" /><span className="fig">{usd(est.mean)}</span></div>
+                  <div className="lrow lbar text-muted"><span>Average</span><Spend v={est.mean} top={est.cushions.p95} saved={est.savings?.amount ?? 0} /><span className="fig">{usd(est.mean)}</span></div>
                   <div className="lrow text-muted"><span>Paid nothing</span><span className="lead" /><span className="fig">{pct(est.pzero)}</span></div>
                 </div>
+                <p className="mt-2 text-[15px] text-muted">Bars are drawn to scale{est.savings && est.savings.amount > 0 ? <>: the white part is what your <span className="fig">{usd(est.savings.amount)}</span> covers, the red part is what would still be owed</> : ", in black, since nothing is saved yet"}.</p>
                 <p className="mt-3 text-[15px] text-muted">How sure: with {est.n.toLocaleString()} people in this group, the 9-in-10 amount could plausibly be anywhere from <span className="fig">{usd(est.p90ci[0])}</span> to <span className="fig">{usd(est.p90ci[1])}</span> (95% bootstrap interval). Everyone in the survey: 9 in 10 under {usd(est.population.p90)}, average {usd(est.population.mean)}.</p>
                 {est.drift && est.drift.p90 > est.cushions.p90 && <p className="mt-2 text-[15px] text-muted">Prices and use drift: in the test year, 9-in-10 cushions built on earlier years covered {est.drift.covered !== null ? `${(est.drift.covered * 100).toFixed(1)}%` : "fewer than 90%"} of people. Set at {(est.drift.level * 100).toFixed(1)}% instead of 90%, the level that did cover 9 in 10 then, this cushion would be <span className="fig">{usd(est.drift.p90)}</span>.</p>}
                 {est.oopMax && (
