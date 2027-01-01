@@ -160,7 +160,7 @@ export default function Estimator() {
           <span role="button" tabIndex={0} className="word-inline" aria-expanded={openConds} aria-controls="w-conds" aria-label={`Conditions a doctor has named: ${condText}. Change`} onClick={() => setOpenConds((o) => !o)} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); setOpenConds((o) => !o); } }}>{condText}</span>.
           {" "}I have $
           <label className="sr-only" htmlFor="w-sv">Saved now, in dollars</label>
-          <input id="w-sv" className="word" style={w(svShown.length + 0.15)} inputMode="numeric" value={svShown} onFocus={() => setSvFocus(true)} onBlur={() => setSvFocus(false)} onChange={(e) => setSavings(dollars(e.target.value))} /> saved.
+          <input id="w-sv" className="word" style={w(svShown.length - (svShown.split(",").length - 1) * 0.6 + 0.15)} inputMode="numeric" value={svShown} onFocus={() => setSvFocus(true)} onBlur={() => setSvFocus(false)} onChange={(e) => setSavings(dollars(e.target.value))} /> saved.
         </form>
         {openConds && (
           <fieldset id="w-conds" className="mt-6 max-w-3xl border-t-[3px] border-ink pt-3">
