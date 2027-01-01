@@ -7,6 +7,8 @@ import { useEffect, useRef, useState } from "react";
 import { answersToQuery, queryToAnswers } from "@/lib/link";
 import { ExceedChart } from "@/components/ExceedChart";
 import { FsaDecision } from "@/components/FsaDecision";
+import { Hundred } from "@/components/Hundred";
+import { coveredOf, hundred } from "@/lib/hundred";
 import type { Profile as ModelProfile } from "@/lib/model";
 
 type Coverage = "private" | "medicare" | "public" | "uninsured";
@@ -30,6 +32,18 @@ const INCOME_LABEL = ["", "Below the poverty line", "100 to 125% of the poverty 
 const REGION_LABEL = ["", "Northeast", "Midwest", "South", "West"];
 
 /** "woman" or "man", and "girl" or "boy" under 18, so a household of a parent and a child reads right. */
+/** A select that is exactly as wide as the chosen word, so the sentence reads as a sentence. */
+function Pick({ id, label, value, options, onChange }: { id: string; label: string; value: string | number; options: [string | number, string][]; onChange: (v: string) => void }) {
+  const shown = options.find(([v]) => String(v) === String(value))?.[1] ?? "";
+  return (
+    <span className="inline-grid max-w-full align-baseline">
+      <span aria-hidden="true" className="invisible col-start-1 row-start-1 max-w-[calc(100vw-2rem)] overflow-hidden whitespace-pre px-[0.05em]">{shown}</span>
+      <label className="sr-only" htmlFor={id}>{label}</label>
+      <select id={id} className="word col-start-1 row-start-1 w-0 min-w-full" value={value} onChange={(e) => onChange(e.target.value)}>{options.map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select>
+    </span>
+  );
+}
+
 const person = (age: number, female: boolean) => (age < 18 ? (female ? "girl" : "boy") : female ? "woman" : "man");
 
 
@@ -78,6 +92,15 @@ export default function Estimator() {
     catch { setLinkNote(url); }
   };
 
+  // the page answers as the sentence changes: no submit step
+  const first = useRef(true);
+  useEffect(() => {
+    if (first.current) { first.current = false; return; }
+    if (ageMissing) return;
+    const t = setTimeout(() => { setShown("mine"); void run(); if (members.length) void runHouse(); }, 180);
+    return () => clearTimeout(t);
+  }, [p, savings, oopMax]); // eslint-disable-line react-hooks/exhaustive-deps
+
   const runHouse = async (list = members) => {
     if (!list.length) { setHouse(null); return; }
     const r = await apiFetch("/api/household", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ members: list, savings }) });
@@ -102,73 +125,77 @@ export default function Estimator() {
   const gap = target ? savingsGap(have, target.amount, months) : null;
   const condNames = CONDITIONS.filter(([c]) => p.conditions.includes(c)).map(([, n]) => n);
 
+  const bills = shownFor ? hundred(shownFor.p as ModelProfile) : null;
+  const covered = est && shownFor ? coveredOf(shownFor.p as ModelProfile, have) : null;
+  const [openConds, setOpenConds] = useState(false);
+  const w = (n: number) => ({ width: `${Math.max(2, n)}ch` });
+  const condText = condNames.length === 0 ? "none of the nine common conditions" : condNames.length === 1 ? condNames[0].toLowerCase() : `${condNames.slice(0, -1).join(", ").toLowerCase()} and ${condNames[condNames.length - 1].toLowerCase()}`;
+  const HEALTH_W = ["excellent", "very good", "good", "fair", "poor"];
+  const INCOME_W = ["", "below the poverty line", "at 100–125% of the poverty line", "at 125–200% of the poverty line", "at 200–400% of the poverty line", "over 400% of the poverty line"];
+  const COVER_W: Record<Coverage, string> = { private: "private cover", medicare: "Medicare", public: "Medicaid or public cover", uninsured: "no cover all year" };
+
   return (
-    <div className="mx-auto max-w-6xl px-4 py-8">
-      <h1 className="no-print text-3xl font-bold sm:text-4xl">Estimate your health-cost cushion</h1>
-      <p className="no-print mt-2 max-w-3xl text-muted">Answer for one person. The model finds people in a national survey who answered the same way and shows what they paid out of pocket for care in a year. Add more people under Household. Nothing you enter is stored.</p>
-      {est && target && (
-        <p className="no-print mt-4 border-y border-rule py-3 lg:hidden">
-          {shown === null ? <>The form starts filled in for an example: a 52-year-old woman in the South on a private plan, with high blood pressure and high cholesterol and $1,000 saved. Her target: <strong className="fig">{usd(target.amount)}</strong>. </> : <>Your current result: save toward <strong className="fig">{usd(target.amount)}</strong>. </>}
-          <a href="#result" className="font-semibold text-ledger underline hover:decoration-2">Jump to the result</a>
-        </p>
-      )}
-      <div className="mt-6 grid gap-8 lg:grid-cols-[360px_1fr]">
-        <form noValidate className="sheet space-y-4 self-start p-4 sm:p-6" onSubmit={(e) => {
-          e.preventDefault();
-          setShown("mine");
-          // the household figures follow a changed "Saved now" too (its chance of needing more was left at the old amount)
-          if (members.length) void runHouse();
-          void run().then(() => {
-            // on a phone the result sits below the long form: bring it into view
-            if (window.matchMedia("(max-width: 1023px)").matches) document.getElementById("result")?.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
-          });
-        }} aria-label="Your answers">
-          <h2 className="text-lg font-bold">Your answers</h2>
-          <div className="grid grid-cols-2 gap-3">
-            <div><label className="font-semibold">Age<input className="field" type="number" min={0} max={85} value={ageText} aria-describedby={ageMissing || p.age > 85 || Number(ageText) < 0 ? "age-note" : undefined} onChange={(e) => { const t = e.target.value; setAgeText(t); if (t.trim() !== "" && Number.isFinite(Number(t))) set("age", Math.max(0, Math.floor(Number(t)))); }} /></label>
-              {ageMissing && <span id="age-note" className="mt-1 block text-[14px] font-normal text-muted">Enter an age.</span>}
-              {!ageMissing && p.age > 85 && <span id="age-note" className="mt-1 block text-[14px] font-normal text-muted">Counted as 85: the survey records every age above 85 as 85.</span>}
-              {!ageMissing && /[.,]\d*[1-9]/.test(ageText) && Number(ageText) >= 0 && p.age <= 85 && <span className="mt-1 block text-[14px] font-normal text-muted">Counted as {p.age}, in whole years.</span>}
-              {!ageMissing && Number(ageText) < 0 && <span id="age-note" className="mt-1 block text-[14px] font-normal text-muted">Counted as 0.</span>}</div>
-            <label className="font-semibold">Sex<select className="field" value={p.female ? "f" : "m"} onChange={(e) => set("female", e.target.value === "f")}><option value="f">Female</option><option value="m">Male</option></select></label>
-          </div>
-          <label className="block font-semibold">Health coverage
-            <select className="field" value={p.coverage} onChange={(e) => set("coverage", e.target.value as Coverage)}>
-              <option value="private">Private (employer or marketplace)</option><option value="medicare">Medicare, any supplement</option>
-              <option value="public">Medicaid or other public coverage</option><option value="uninsured">Uninsured all year</option>
-            </select>
-          </label>
-          <label className="block font-semibold">Household income
-            <select className="field" value={p.income} onChange={(e) => set("income", Number(e.target.value))}>
-              {INCOME_LABEL.slice(1).map((l, i) => <option key={l} value={i + 1}>{l}</option>)}
-            </select>
-            <span className="mt-1 block text-[14px] font-normal text-muted">For one person the 2026 HHS poverty guideline is $15,960 a year (48 states and DC), so 400% is about $63,840. It rises with household size.</span>
-          </label>
-          <div className="grid grid-cols-2 gap-3">
-            <label className="font-semibold">Overall health<select className="field" value={p.health} onChange={(e) => set("health", Number(e.target.value))}>{HEALTH.map((h, i) => <option key={h} value={i + 1}>{h}</option>)}</select></label>
-            <label className="font-semibold">Mental health<select className="field" value={p.mental} onChange={(e) => set("mental", Number(e.target.value))}>{HEALTH.map((h, i) => <option key={h} value={i + 1}>{h}</option>)}</select></label>
-          </div>
-          <label className="block font-semibold">Region
-            <select className="field" value={p.region} onChange={(e) => set("region", Number(e.target.value))}>{REGION_LABEL.slice(1).map((r, i) => <option key={r} value={i + 1}>{r}</option>)}</select>
-          </label>
-          <fieldset>
-            <legend className="font-semibold">Ever told by a doctor you have</legend>
-            <div className="mt-1 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1">
+    <div>
+      <section id="you" aria-labelledby="you-h" className="no-print px-4 pb-10 pt-8 sm:px-8 lg:pt-14">
+        <h1 id="you-h" className="max-w-4xl text-[22px] font-bold leading-snug sm:text-[26px]">How much should you keep aside for next year&apos;s medical bills? Finish the sentence. Every underlined word can be changed.</h1>
+        <form noValidate aria-label="Your answers" onSubmit={(e) => e.preventDefault()} className="sentence mt-6 max-w-[30ch]">
+          I am{" "}
+          <label className="sr-only" htmlFor="w-age">Age</label>
+          <input id="w-age" className="word" style={w(ageText.length + 0.15)} type="number" min={0} max={85} value={ageText} aria-describedby={ageMissing || p.age > 85 || Number(ageText) < 0 ? "age-note" : undefined} onChange={(e) => { const t = e.target.value; setAgeText(t); if (t.trim() !== "" && Number.isFinite(Number(t))) set("age", Math.max(0, Math.floor(Number(t)))); }} />,
+          a{" "}
+          <Pick id="w-sex" label="Sex" value={p.female ? "f" : "m"} options={[["f", p.age < 18 ? "girl" : "woman"], ["m", p.age < 18 ? "boy" : "man"]]} onChange={(v) => set("female", v === "f")} />{" "}
+          in the{" "}
+          <Pick id="w-region" label="Region" value={p.region} options={REGION_LABEL.slice(1).map((r, i) => [i + 1, r])} onChange={(v) => set("region", Number(v))} />, with{" "}
+          <Pick id="w-cov" label="Health coverage" value={p.coverage} options={(Object.keys(COVER_W) as Coverage[]).map((c) => [c, COVER_W[c]])} onChange={(v) => set("coverage", v as Coverage)} />{" "}
+          and a household income{" "}
+          <Pick id="w-inc" label="Household income" value={p.income} options={INCOME_W.slice(1).map((l, i) => [i + 1, l])} onChange={(v) => set("income", Number(v))} />.
+          {" "}My health is{" "}
+          <Pick id="w-h" label="Overall health" value={p.health} options={HEALTH_W.map((h, i) => [i + 1, h])} onChange={(v) => set("health", Number(v))} />, my mental health{" "}
+          <Pick id="w-m" label="Mental health" value={p.mental} options={HEALTH_W.map((h, i) => [i + 1, h])} onChange={(v) => set("mental", Number(v))} />, and a doctor has named{" "}
+          <span role="button" tabIndex={0} className="word-inline" aria-expanded={openConds} aria-controls="w-conds" aria-label={`Conditions a doctor has named: ${condText}. Change`} onClick={() => setOpenConds((o) => !o)} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); setOpenConds((o) => !o); } }}>{condText}</span>.
+          {" "}I have $
+          <label className="sr-only" htmlFor="w-sv">Saved now, in dollars</label>
+          <input id="w-sv" className="word" style={w(savings.length + 0.15)} inputMode="numeric" value={savings} onChange={(e) => setSavings(dollars(e.target.value))} /> saved.
+        </form>
+        {openConds && (
+          <fieldset id="w-conds" className="mt-6 max-w-3xl border-t-[3px] border-ink pt-3">
+            <legend className="sr-only">Ever told by a doctor you have</legend>
+            <p className="text-[17px] font-semibold">Ever told by a doctor you have:</p>
+            <div className="mt-2 grid gap-x-6 sm:grid-cols-2 lg:grid-cols-3">
               {CONDITIONS.map(([c, name]) => (
-                <label key={c} className="flex min-h-10 items-center gap-3"><input type="checkbox" className="h-5 w-5 accent-[#1d5b45]" checked={p.conditions.includes(c)} onChange={(e) => set("conditions", e.target.checked ? [...p.conditions, c] : p.conditions.filter((x) => x !== c))} />{name}</label>
+                <label key={c} className="flex min-h-11 items-center gap-3 text-[18px]"><input type="checkbox" className="h-6 w-6 accent-[#111]" checked={p.conditions.includes(c)} onChange={(e) => set("conditions", e.target.checked ? [...p.conditions, c] : p.conditions.filter((x) => x !== c))} />{name}</label>
               ))}
             </div>
+            <button type="button" className="btn btn-plain mt-3" onClick={() => setOpenConds(false)}>Done</button>
           </fieldset>
-          <div className="grid grid-cols-2 gap-3 border-t border-rule pt-4">
-            <label className="font-semibold">Saved now ($)<input className="field fig" inputMode="numeric" value={savings} onChange={(e) => setSavings(dollars(e.target.value))} /></label>
-            <label className="font-semibold">Plan yearly max ($)<input className="field fig" inputMode="numeric" placeholder="optional" aria-describedby="oop-hint" value={oopMax} onChange={(e) => setOopMax(dollars(e.target.value))} /></label>
-            <p id="oop-hint" className="col-span-2 text-[14px] text-muted">The plan yearly max is your plan&apos;s out-of-pocket maximum. Leave it empty if you don&apos;t know it.</p>
-          </div>
-          <button type="submit" className="btn btn-primary w-full" disabled={ageMissing}>Show my estimate</button>
-          {err && <p className="bg-short-soft px-3 py-2 text-short" role="alert">{err}</p>}
-        </form>
+        )}
+        <div className="mt-4 max-w-3xl space-y-1 text-[16px] text-muted">
+          {ageMissing && <p id="age-note">Enter an age.</p>}
+          {!ageMissing && p.age > 85 && <p id="age-note">Age counted as 85: the survey records every age above 85 as 85.</p>}
+          {!ageMissing && /[.,]\d*[1-9]/.test(ageText) && Number(ageText) >= 0 && p.age <= 85 && <p>Age counted as {p.age}, in whole years.</p>}
+          {!ageMissing && Number(ageText) < 0 && <p id="age-note">Age counted as 0.</p>}
+          <p>{shown === null ? "It starts as an example: a 52-year-old woman in the South. " : ""}Household income is measured against the poverty line: for one person the 2026 HHS guideline is $15,960 a year (48 states and DC), so 400% is about $63,840. It rises with household size. Nothing you enter is stored.</p>
+          <p className="flex flex-wrap items-center gap-x-2"><label htmlFor="w-max" className="font-semibold text-ink">Your plan&apos;s yearly out-of-pocket maximum, if you know it: $</label><input id="w-max" className="field !mt-0 !w-36 fig" inputMode="numeric" placeholder="optional" value={oopMax} onChange={(e) => setOopMax(dollars(e.target.value))} /></p>
+        </div>
+        {err && <p className="mt-3 bg-white px-3 py-2 font-semibold text-owed-ink" role="alert">{err}</p>}
+      </section>
 
-        <section id="result" aria-live="polite" aria-label="Your estimate" className="min-w-0 scroll-mt-4 space-y-10">
+      {est && target && gap && bills && covered !== null && (
+        <section id="hundred" aria-labelledby="hundred-h" className="no-print px-4 pb-10 sm:px-8">
+          <h2 id="hundred-h" className="max-w-5xl text-[34px] sm:text-[52px]" aria-live="polite">
+            Your {usd(have)} covers a full year for <span className="tabular">{covered}</span> of 100 people like you.
+          </h2>
+          <p className="mt-3 max-w-3xl text-[19px]">Each bar is one of 100 people who answered like you, from the smallest yearly bill to the largest: white is what the savings pay, red what they would still have owed. Drag the black line up or down, or focus it and use the arrow keys. It stops at the amount that covered 9 in 10.</p>
+          <div className="mt-6"><Hundred bills={bills} savings={have} p90={est.cushions.p90} covered={covered} onChange={(v) => setSavings(String(v))} /></div>
+          <div className="mt-4 flex flex-wrap items-center gap-3">
+            <button type="button" className="btn btn-plain" onClick={() => setSavings(String(est.cushions.p90))}>Set the line at 9 in 10: {usd(est.cushions.p90)}</button>
+            <span className="text-[16px] text-muted">{100 - covered} of 100 would have needed more than {usd(have)}. Half paid less than {usd(est.cushions.p50)}; the largest bill here is {usd(bills[99])}.</span>
+          </div>
+        </section>
+      )}
+
+      <div className="px-4 pb-16 sm:px-8">
+        <section id="result" aria-label="Your plan" className="min-w-0 scroll-mt-4 space-y-12">
           {est && target && gap && (
             <>
               <div className="print-only">
@@ -177,15 +204,15 @@ export default function Estimator() {
                 <p className="mt-1">Source: Medical Expenditure Panel Survey 2022 and 2023, out-of-pocket costs for care and prescriptions, not premiums. Educational estimate, not advice.</p>
               </div>
 
-              <div>
-                <p className="text-2xl font-bold leading-snug sm:text-[1.7rem]">
+              <div id="plan" className="scroll-mt-4">
+                <p className="max-w-4xl text-[28px] font-extrabold leading-tight sm:text-[38px]">
                   {target.basis === "p90"
-                    ? <>Save toward <span className="fig bg-mark px-1">{tightCommas(usd(target.amount))}</span>. That covered a year of out-of-pocket health costs for 9 in 10 people like you.</>
-                    : <>Save toward <span className="fig bg-mark px-1">{tightCommas(usd(target.amount))}</span>, your plan&apos;s out-of-pocket maximum. It is lower than the {usd(est.cushions.p90)} that covered 9 in 10 people like you, and it caps covered, in-network care for the plan year.</>}
+                    ? <>Save toward <span className="fig bg-white px-1">{tightCommas(usd(target.amount))}</span>. That covered a year of out-of-pocket health costs for 9 in 10 people like you.</>
+                    : <>Save toward <span className="fig bg-white px-1">{tightCommas(usd(target.amount))}</span>, your plan&apos;s out-of-pocket maximum. It is lower than the {usd(est.cushions.p90)} that covered 9 in 10 people like you, and it caps covered, in-network care for the plan year.</>}
                 </p>
-                {p.coverage === "uninsured" && <p className="mt-3 border-l-4 border-[#a3261b] pl-3 text-[15px]">People uninsured all year used little care in the survey, so what they paid is low. That doesn&apos;t make going without coverage cheap: with no plan, nothing caps the bill when something serious happens.</p>}
-                <div className="sheet mt-6 p-4 sm:p-6">
-                  <h2 className="text-lg font-bold">Your savings target</h2>
+                {p.coverage === "uninsured" && <p className="mt-3 max-w-3xl bg-white px-3 py-2 text-[16px]">People uninsured all year used little care in the survey, so what they paid is low. That doesn&apos;t make going without coverage cheap: with no plan, nothing caps the bill when something serious happens.</p>}
+                <div className="mt-6 max-w-3xl border-t-[3px] border-ink pt-4">
+                  <h2 className="text-[24px]">Your savings target</h2>
                   <div className="opener mt-3">
                     <div className="lrow"><span>Target</span><span className="lead" /><span className="fig font-semibold">{usd(target.amount)}</span></div>
                     <div className="lrow"><span>Saved now</span><span className="lead" /><span className="fig">{usd(have)}</span></div>
@@ -215,10 +242,10 @@ export default function Estimator() {
                 </div>
               </div>
 
-              {shownFor && target && <FsaDecision profile={shownFor.p as ModelProfile} target={target.amount} oopMax={est?.oopMax?.amount} />}
+              {shownFor && target && <div id="fsa" className="scroll-mt-4"><FsaDecision profile={shownFor.p as ModelProfile} target={target.amount} oopMax={est?.oopMax?.amount} /></div>}
 
-              <div>
-                <h2 className="text-xl font-bold">What people like you paid in a year</h2>
+              <div id="spread" className="scroll-mt-4">
+                <h2 className="text-[28px]">What people like you paid in a year</h2>
                 <div className="opener mt-3">
                   {([["Half paid less than", est.cushions.p50], ["3 in 4 paid less than", est.cushions.p75], ["9 in 10 paid less than", est.cushions.p90], ["19 in 20 paid less than", est.cushions.p95]] as const).map(([l, v]) => (
                     <div key={l} className={`lrow ${l.startsWith("9 in 10") ? "marked font-semibold" : ""}`}><span>{l}</span><span className="lead" /><span className="fig">{usd(v)}</span></div>
@@ -234,9 +261,9 @@ export default function Estimator() {
               </div>
 
               <div>
-                <h2 className="text-xl font-bold">Chance of spending more than each amount</h2>
+                <h2 className="text-[28px]">Chance of spending more than each amount</h2>
                 <div className="opener mt-3">
-                  <div className="no-print"><ExceedChart curve={est.curve} marks={[{ x: est.cushions.p90, label: `9 in 10: ${usd(est.cushions.p90)}`, color: "#b8860b" }, ...(est.savings ? [{ x: est.savings.amount, label: `Saved: ${usd(est.savings.amount)}`, color: "#a3261b" }] : [])]} /></div>
+                  <div className="no-print"><ExceedChart curve={est.curve} marks={[{ x: est.cushions.p90, label: `9 in 10: ${usd(est.cushions.p90)}`, color: "#111111" }, ...(est.savings ? [{ x: est.savings.amount, label: `Saved: ${usd(est.savings.amount)}`, color: "#a3150f" }] : [])]} /></div>
                   <div className="overflow-x-auto" tabIndex={0} role="region" aria-label="Chance table">
                     <table className="mt-3 w-full text-left text-[14px] sm:text-[15px]">
                       <caption className="sr-only">Chance of spending more than each amount</caption>
@@ -250,8 +277,8 @@ export default function Estimator() {
                 </div>
               </div>
 
-              <div className="no-print">
-                <h2 className="text-xl font-bold">Who &ldquo;people like you&rdquo; are</h2>
+              <div id="group" className="no-print scroll-mt-4">
+                <h2 className="text-[28px]">Who &ldquo;people like you&rdquo; are</h2>
                 <div className="opener mt-3">
                   <p>The model placed you in a group of <span className="fig">{est.n.toLocaleString()}</span> survey respondents, about {(est.share * 100).toFixed(1)}% of the US population. These answers decided the group:</p>
                   <ul className="mt-2 list-disc pl-6">{est.rules.map((r) => <li key={r}>{r}</li>)}</ul>
@@ -259,7 +286,7 @@ export default function Estimator() {
                 </div>
                 {est.moves && est.moves.length > 0 && (
                   <div className="mt-6">
-                    <h3 className="text-lg font-bold">Which answers move your 9-in-10 amount</h3>
+                    <h3 className="text-[22px]">Which answers move your 9-in-10 amount</h3>
                     <p className="mt-1 text-[15px] text-muted">If one answer were different, you would land in another group. These are what those groups paid, not a forecast of what a change would do for you.</p>
                     <table className="mt-3 w-full text-[15px]">
                       <caption className="sr-only">The 9-in-10 cushion for the group you would be in if one answer were different</caption>
@@ -280,8 +307,8 @@ export default function Estimator() {
                 )}
               </div>
 
-              <div className={house && members.length > 1 ? "" : "no-print"}>
-                <h2 className="text-xl font-bold">Household</h2>
+              <div id="household" className={`scroll-mt-4 ${house && members.length > 1 ? "" : "no-print"}`}>
+                <h2 className="text-[28px]">Household</h2>
                 <div className="opener mt-3">
                   <p className="no-print">Add this person, change the answers for the next person, and add again. Cushion adds up 20,000 simulated years.</p>
                   <div className="mt-3 flex flex-wrap gap-3">
@@ -315,8 +342,8 @@ export default function Estimator() {
                 </div>
               </div>
 
-              <div>
-                <h2 className="text-xl font-bold">Before you rely on this, check</h2>
+              <div id="check" className="scroll-mt-4">
+                <h2 className="text-[28px]">Before you rely on this, check</h2>
                 <ul className="opener mt-3 list-disc space-y-1 pl-6">
                   <li>Your plan&apos;s deductible and out-of-pocket maximum, and whether your doctors are in network.</li>
                   <li>Care you already know is coming (a surgery, a pregnancy, a new prescription). The model only knows your answers, not your plans.</li>

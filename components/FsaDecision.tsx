@@ -23,17 +23,17 @@ function NetChart({ curve, best, bestNet }: { curve: { e: number; net: number }[
   const d = curve.map((c, i) => `${i ? "L" : "M"}${x(c.e).toFixed(1)},${y(c.net).toFixed(1)}`).join("");
   return (
     <svg viewBox={`0 0 ${W} ${H}`} className="block h-auto w-full max-w-[560px]" role="img" aria-label={`Expected net saving by amount set aside. Highest, ${usd(bestNet)}, at ${usd(best)}.`}>
-      <line x1={l} x2={W - r} y1={y(0)} y2={y(0)} stroke="#18241f" />
-      {(narrow ? [0, 1000] : [0, 1000, 2000]).map((e) => <text key={e} x={x(e)} y={H - (narrow ? 20 : 18)} textAnchor="middle" fontSize={fs} className="fig" fill="#46534c">{usd(e)}</text>)}
-      <text x={x(FSA_LIMIT_2026)} y={H - (narrow ? 20 : 18)} textAnchor="end" fontSize={fs} className="fig" fill="#46534c">limit {usd(FSA_LIMIT_2026)}</text>
-      {y(0) - y(hi) > 16 && <text x={l - 6} y={y(hi) + 4} textAnchor="end" fontSize={fs} className="fig" fill="#46534c">{usd(hi)}</text>}
-      <text x={l - 6} y={y(0) + 4} textAnchor="end" fontSize={fs} className="fig" fill="#46534c">$0</text>
-      {lo < 0 && <text x={l - 6} y={y(lo) + 4} textAnchor="end" fontSize={fs} className="fig" fill="#a3261b">{usd(lo)}</text>}
-      <path d={d} fill="none" stroke="#1d5b45" strokeWidth={2.5} />
-      <line x1={x(best)} x2={x(best)} y1={y(bestNet)} y2={y(0)} stroke="#b8860b" strokeDasharray="4 3" strokeWidth={1.5} />
-      <circle cx={x(best)} cy={y(bestNet)} r={5} fill="#b8860b" />
-      <text x={x(best) + (best > FSA_LIMIT_2026 * 0.7 ? -8 : 8)} y={y(bestNet) - 8} textAnchor={best > FSA_LIMIT_2026 * 0.7 ? "end" : "start"} fontSize={fs + 1} fontWeight={700} fill="#18241f">best: {usd(best)}</text>
-      <text x={l} y={H - (narrow ? 3 : 2)} fontSize={fs} fill="#46534c">amount set aside in the FSA</text>
+      <line x1={l} x2={W - r} y1={y(0)} y2={y(0)} stroke="#111111" />
+      {(narrow ? [0, 1000] : [0, 1000, 2000]).map((e) => <text key={e} x={x(e)} y={H - (narrow ? 20 : 18)} textAnchor="middle" fontSize={fs} className="fig" fill="#3d3505">{usd(e)}</text>)}
+      <text x={x(FSA_LIMIT_2026)} y={H - (narrow ? 20 : 18)} textAnchor="end" fontSize={fs} className="fig" fill="#3d3505">limit {usd(FSA_LIMIT_2026)}</text>
+      {y(0) - y(hi) > 16 && <text x={l - 6} y={y(hi) + 4} textAnchor="end" fontSize={fs} className="fig" fill="#3d3505">{usd(hi)}</text>}
+      <text x={l - 6} y={y(0) + 4} textAnchor="end" fontSize={fs} className="fig" fill="#3d3505">$0</text>
+      {lo < 0 && <text x={l - 6} y={y(lo) + 4} textAnchor="end" fontSize={fs} className="fig" fill="#a3150f">{usd(lo)}</text>}
+      <path d={d} fill="none" stroke="#111111" strokeWidth={2.5} />
+      <line x1={x(best)} x2={x(best)} y1={y(bestNet)} y2={y(0)} stroke="#111111" strokeDasharray="4 3" strokeWidth={1.5} />
+      <circle cx={x(best)} cy={y(bestNet)} r={5} fill="#111111" />
+      <text x={x(best) + (best > FSA_LIMIT_2026 * 0.7 ? -8 : 8)} y={y(bestNet) - 8} textAnchor={best > FSA_LIMIT_2026 * 0.7 ? "end" : "start"} fontSize={fs + 1} fontWeight={700} fill="#111111">best: {usd(best)}</text>
+      <text x={l} y={H - (narrow ? 3 : 2)} fontSize={fs} fill="#3d3505">amount set aside in the FSA</text>
     </svg>
   );
 }
@@ -53,14 +53,14 @@ export function FsaDecision({ profile, target, oopMax }: { profile: Profile; tar
   if (profile.coverage !== "private")
     return (
       <div>
-        <h2 className="text-xl font-bold">Where to keep it: a health FSA?</h2>
+        <h2 className="text-[28px]">Where to keep it: a health FSA?</h2>
         <div className="opener mt-2 text-[15px] text-muted">Health flexible spending accounts come through an employer&apos;s benefits. With {profile.coverage === "medicare" ? "Medicare" : profile.coverage === "public" ? "Medicaid or other public coverage" : "no coverage"} most people can&apos;t use one, so this part is left out. Answer &ldquo;Private&rdquo; if you have a job-based plan with an FSA.</div>
       </div>
     );
 
   return (
     <div>
-      <h2 className="text-xl font-bold">Where to keep it: how much to put in a health FSA</h2>
+      <h2 className="text-[28px]">Where to keep it: how much to put in a health FSA</h2>
       <div className="opener mt-2">
         <p className="text-[15px] text-muted print:hidden">{profile.age < 18 ? <>A child can&apos;t have an FSA of their own, but a parent&apos;s health FSA can pay for a child&apos;s care, so this is how much of a parent&apos;s FSA to set aside for this child, at the parent&apos;s tax rate. </> : null}An employer&apos;s health FSA takes money from {profile.age < 18 ? "the parent's" : "your"} pay before tax, up to {usd(FSA_LIMIT_2026)} in 2026. Unspent money at the end of the plan year is lost, apart from up to {usd(FSA_CARRYOVER_2026)} if your plan allows a carryover. Every dollar set aside saves your tax rate; it costs you only if you end up not spending it. Cushion weighs the two with the spending of people like you.</p>
         <div className="mt-4 grid gap-4 sm:grid-cols-3 print:hidden">

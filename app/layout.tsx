@@ -1,11 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import Link from "next/link";
-import { Logo } from "@/components/Logo";
-import { Nav } from "@/components/Nav";
-import "@fontsource-variable/public-sans";
-import "@fontsource/ibm-plex-mono/400.css";
-import "@fontsource/ibm-plex-mono/500.css";
-import "@fontsource/ibm-plex-mono/600.css";
+import { Toc } from "@/components/Toc";
+import "@fontsource-variable/bricolage-grotesque/opsz.css";
 import "./globals.css";
 
 const TITLE = "Cushion: how much to set aside for medical bills";
@@ -18,26 +14,30 @@ export const metadata: Metadata = {
   openGraph: { title: TITLE, description: DESCRIPTION, type: "website", url: "./", images: [{ url: "og.png", width: 1200, height: 630, alt: "The Cushion home page" }] },
   twitter: { card: "summary_large_image", title: TITLE, description: DESCRIPTION, images: ["og.png"] },
 };
-export const viewport: Viewport = { themeColor: "#18241f", width: "device-width", initialScale: 1 };
+export const viewport: Viewport = { themeColor: "#ffd60a", width: "device-width", initialScale: 1 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en">
-      <body className="flex min-h-screen flex-col">
-        <a href="#main" className="sr-only z-50 bg-sheet px-3 py-2 focus:not-sr-only focus:absolute focus:left-2 focus:top-2">Skip to content</a>
-        <header className="border-b-2 border-ink bg-sheet">
-          <nav aria-label="Main" className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-3 px-4 py-2">
-            <Link href="/" className="flex shrink-0 items-center gap-2 py-2 text-xl font-bold" aria-label="Cushion home"><Logo /><span>Cushion</span></Link>
-            <Nav />
-          </nav>
-        </header>
-        <main id="main" className="flex-1">{children}</main>
-        <footer className="border-t border-rule bg-sheet">
-          <div className="mx-auto max-w-6xl space-y-1 px-4 py-6 text-[15px] text-muted">
-            <p><strong className="text-ink">Educational estimate, not financial or medical advice.</strong> Cushion describes what people with similar answers spent in a national survey. It can&apos;t know your bills, plan or prices.</p>
-            <p>Your answers are used only to compute the estimate and are not stored. Data: AHRQ Medical Expenditure Panel Survey, public use files.</p>
+      <body>
+        <a href="#main" className="sr-only z-50 bg-white px-3 py-2 focus:not-sr-only focus:fixed focus:left-2 focus:top-2">Skip to content</a>
+        <div className="lg:grid lg:grid-cols-[15rem_minmax(0,1fr)]">
+          <aside className="toc-rail px-4 pt-4 lg:sticky lg:top-0 lg:h-screen lg:overflow-y-auto lg:pl-6 lg:pt-8">
+            <Link href="/" className="text-[34px] font-extrabold leading-none tracking-tight hover:underline lg:text-[44px]">Cushion</Link>
+            <nav aria-label="Contents" className="mt-6 hidden lg:block"><Toc /></nav>
+            <details className="mt-2 lg:hidden">
+              <summary className="min-h-11 cursor-pointer py-2 font-bold">Contents</summary>
+              <nav aria-label="Contents (phone)" className="pb-2"><Toc /></nav>
+            </details>
+          </aside>
+          <div className="min-w-0">
+            <main id="main">{children}</main>
+            <footer className="border-t-[3px] border-ink px-4 py-6 text-[16px] sm:px-8">
+              <p className="max-w-4xl"><strong>Educational estimate, not financial or medical advice.</strong> Cushion describes what people with similar answers spent in a national survey. It can&apos;t know your bills, plan or prices.</p>
+              <p className="mt-1 max-w-4xl">Your answers are used only to compute the estimate and are not stored. Data: AHRQ Medical Expenditure Panel Survey, public use files.</p>
+            </footer>
           </div>
-        </footer>
+        </div>
       </body>
     </html>
   );
