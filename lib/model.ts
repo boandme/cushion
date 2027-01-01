@@ -92,14 +92,22 @@ export function estimate(p: Profile, opts: { savings?: number; oopMax?: number }
   const leaf = m.nodes[leafIndex] as Extract<Node, { leaf: true }>;
   const L = m.levels;
   const cushion = (lv: number) => Math.round(quantile(leaf.q, L, lv));
+  // Share spending more than x. Below the first positive stored amount, start from the measured share who paid nothing
+  // (the stored levels alone would put $0 at the 5% level even when 8% paid nothing).
+  const above = (x: number) => {
+    const i = leaf.q.findIndex((v) => v > 0);
+    if (i < 0 || x >= leaf.q[i]) return +(1 - cdf(leaf.q, L, x)).toFixed(4);
+    const f0 = Math.min(leaf.pzero, L[i]);
+    return +(1 - (f0 + (x / leaf.q[i]) * (L[i] - f0))).toFixed(4);
+  };
   const curve = [0, 50, 100, 250, 500, 750, 1000, 1500, 2000, 3000, 4000, 5000, 7500, 10000, 15000, 20000].map((x) => ({ x, exceed: +(1 - cdf(leaf.q, L, x)).toFixed(4), everyone: +(1 - cdf(m.population.q, L, x)).toFixed(4) }));
   const res = {
     leaf: leafIndex, n: leaf.n, share: leaf.share, rules: describe(path, m),
     pzero: leaf.pzero, mean: Math.round(leaf.mean),
     cushions: { p50: cushion(0.5), p75: cushion(0.75), p90: cushion(0.9), p95: cushion(0.95) }, p90ci: leaf.p90ci,
     curve, population: { p50: m.population.p50, p90: m.population.p90, mean: Math.round(m.population.mean), pzero: m.population.pzero },
-    savings: opts.savings !== undefined && opts.savings >= 0 ? { amount: opts.savings, pExceed: +(1 - cdf(leaf.q, L, opts.savings)).toFixed(4) } : null,
-    oopMax: opts.oopMax && opts.oopMax > 0 ? { amount: opts.oopMax, pAbove: +(1 - cdf(leaf.q, L, opts.oopMax)).toFixed(4) } : null,
+    savings: opts.savings !== undefined && opts.savings >= 0 ? { amount: opts.savings, pExceed: above(opts.savings) } : null,
+    oopMax: opts.oopMax && opts.oopMax > 0 ? { amount: opts.oopMax, pAbove: above(opts.oopMax) } : null,
   };
   return res;
 }

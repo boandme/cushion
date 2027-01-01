@@ -51,6 +51,11 @@ describe("estimates", () => {
     const e2 = estimate(base, { savings: e.cushions.p90 });
     expect(e2.savings!.pExceed).toBeCloseTo(0.1, 2);
     expect(e.rules.length).toBeGreaterThan(0);
+    const leaf = MODEL.nodes[e.leaf] as { pzero: number };
+    expect(estimate(base, { savings: 0 }).savings!.pExceed).toBeCloseTo(1 - leaf.pzero, 4);
+    const tiny = estimate(base, { savings: 1 }).savings!.pExceed;
+    expect(tiny).toBeLessThanOrEqual(1 - leaf.pzero);
+    expect(tiny).toBeGreaterThanOrEqual(estimate(base, { savings: 500 }).savings!.pExceed);
     expect(e.p90ci[0]).toBeLessThanOrEqual(e.cushions.p90 + 1);
     expect(e.p90ci[1]).toBeGreaterThanOrEqual(e.cushions.p90 - 1);
   });
