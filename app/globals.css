@@ -86,6 +86,10 @@ input.word::placeholder { color: var(--color-muted); opacity: 1; }
 .spend-ink { flex: 1; background: var(--color-ink); }
 @media (prefers-reduced-motion: reduce) { .spend-bar { transition: none; } }
 @media print { .spend-cov { -webkit-print-color-adjust: exact; print-color-adjust: exact; } .spend-owed, .spend-ink { -webkit-print-color-adjust: exact; print-color-adjust: exact; } }
+.mbar { position: relative; display: block; height: 12px; margin: 0.35rem 0 0.15rem; }
+.mbar > .spend { display: block; height: 100%; }
+.mbar-you { position: absolute; top: -4px; bottom: -4px; width: 3px; margin-left: -1px; background: var(--color-ink); }
+@media print { .mbar-you { -webkit-print-color-adjust: exact; print-color-adjust: exact; } }
 .lrow.marked { background: #fff; margin: 0 -0.5rem; padding-left: 0.5rem; padding-right: 0.5rem; }
 
 .btn { display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; padding: 0.7rem 1.2rem; font-weight: 700; font-size: 1rem; min-height: 48px; border: 3px solid var(--color-ink); }

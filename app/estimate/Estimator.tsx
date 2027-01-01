@@ -74,6 +74,15 @@ function Spend({ v, top, saved }: { v: number; top: number; saved: number }) {
   );
 }
 
+function MoveBar({ v, you, top, saved }: { v: number; you: number; top: number; saved: number }) {
+  return (
+    <span className="mbar" aria-hidden="true">
+      <Spend v={v} top={top} saved={saved} />
+      <span className="mbar-you" style={{ left: `${(Math.min(1, top > 0 ? you / top : 0) * 100).toFixed(2)}%` }} />
+    </span>
+  );
+}
+
 export default function Estimator() {
   const [p, setP] = useState<Profile>(DEFAULT);
   const [savings, setSavings] = useState("1000");
@@ -321,7 +330,7 @@ export default function Estimator() {
                   <ul className="mt-2 list-disc pl-6">{est.rules.map((r) => <li key={r}>{r}</li>)}</ul>
                   <p className="mt-3 text-[15px] text-muted">Answers that are not in this list didn&apos;t change your group. Costs are what respondents paid themselves in 2022 and 2023 (deductibles, copays, uncovered care, prescriptions), not premiums.</p>
                 </div>
-                {est.moves && est.moves.length > 0 && (
+                {est.moves && est.moves.length > 0 && (() => { const movesTop = Math.max(est.cushions.p90, ...est.moves.map((m) => m.p90)); return (
                   <div className="mt-6">
                     <h3 className="text-[22px]">Which answers move your 9-in-10 amount</h3>
                     <p className="mt-1 text-[15px] text-muted">If one answer were different, you would land in another group. These are what those groups paid, not a forecast of what a change would do for you.</p>
@@ -329,19 +338,19 @@ export default function Estimator() {
                       <caption className="sr-only">The 9-in-10 cushion for the group you would be in if one answer were different</caption>
                       <thead><tr className="border-b-2 border-ink text-left"><th scope="col" className="py-2 font-semibold">If you answered</th><th scope="col" className="py-2 pl-2 text-right font-semibold">9 in 10</th><th scope="col" className="py-2 pl-2 text-right font-semibold">Change</th></tr></thead>
                       <tbody>
-                        <tr className="border-b border-line"><th scope="row" className="py-2 text-left font-normal">as you did</th><td className="fig py-2 pl-2 text-right font-semibold">{usd(est.cushions.p90)}</td><td className="fig py-2 pl-2 text-right text-muted">&nbsp;</td></tr>
+                        <tr className="border-b border-line"><th scope="row" className="py-2 text-left font-normal">as you did<MoveBar v={est.cushions.p90} you={est.cushions.p90} top={movesTop} saved={est.savings?.amount ?? 0} /></th><td className="fig py-2 pl-2 text-right font-semibold">{usd(est.cushions.p90)}</td><td className="fig py-2 pl-2 text-right text-muted">&nbsp;</td></tr>
                         {est.moves.map((m) => (
                           <tr key={m.change} className="border-b border-line">
-                            <th scope="row" className="py-2 text-left font-normal">{m.change}</th>
+                            <th scope="row" className="py-2 text-left font-normal">{m.change}<MoveBar v={m.p90} you={est.cushions.p90} top={movesTop} saved={est.savings?.amount ?? 0} /></th>
                             <td className="fig py-2 pl-2 text-right">{usd(m.p90)}</td>
                             <td className="fig py-2 pl-2 text-right">{m.diff > 0 ? "+" : "−"}{usd(Math.abs(m.diff))}</td>
                           </tr>
                         ))}
                       </tbody>
                     </table>
-                    <p className="mt-2 text-[15px] text-muted">When two rows show the same amount, both answers lead to the same group. A small group&apos;s amount is less certain.</p>
+                    <p className="mt-2 text-[15px] text-muted">Bars show each group&apos;s 9-in-10 amount to one scale; the black tick marks yours{est.savings && est.savings.amount > 0 ? <>, white is what your <span className="fig">{usd(est.savings.amount)}</span> covers and red what would still be owed</> : ""}. When two rows show the same amount, both answers lead to the same group. A small group&apos;s amount is less certain.</p>
                   </div>
-                )}
+                ); })()}
               </div>
 
               <div id="household" className={`scroll-mt-4 ${house && members.length > 1 ? "" : "no-print"}`}>
