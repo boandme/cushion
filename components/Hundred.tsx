@@ -31,6 +31,7 @@ export function Hundred({ bills, savings, p90, covered, onChange }: { bills: num
   const y = (v: number) => T + (1 - Math.min(v, top) / top) * (H - T - B);
   const bw = (W - L) / bills.length;
   const drag = useRef(false);
+  const tap = useRef<{ x: number; y: number } | null>(null);
   const fromY = (clientY: number) => {
     const r = ref.current!.getBoundingClientRect();
     const v = ((H - B - (clientY - r.top)) / (H - T - B)) * top;
@@ -56,9 +57,17 @@ export function Hundred({ bills, savings, p90, covered, onChange }: { bills: num
   })();
   const ly = y(savings);
   return (
-    <div ref={ref} className="relative touch-none select-none" style={{ height: H }}
-      onPointerDown={(e) => { drag.current = true; (e.currentTarget as HTMLElement).setPointerCapture?.(e.pointerId); fromY(e.clientY); }}
-      onPointerMove={(e) => { if (drag.current) fromY(e.clientY); }} onPointerUp={() => { drag.current = false; }} onPointerCancel={() => { drag.current = false; }}>
+    // A finger on the line or its handle drags it; a finger anywhere else scrolls the page as usual, and a tap sets the line there.
+    // A mouse or pen drags from anywhere on the chart.
+    <div ref={ref} className="relative select-none" style={{ height: H, touchAction: "pan-y" }}
+      onPointerDown={(e) => {
+        const grab = (e.target as HTMLElement).closest?.("[data-grab]");
+        if (e.pointerType === "touch" && !grab) { tap.current = { y: e.clientY, x: e.clientX }; return; }
+        drag.current = true; (e.currentTarget as HTMLElement).setPointerCapture?.(e.pointerId); if (!grab) fromY(e.clientY);
+      }}
+      onPointerMove={(e) => { if (drag.current) fromY(e.clientY); else if (tap.current && Math.hypot(e.clientX - tap.current.x, e.clientY - tap.current.y) > 10) tap.current = null; }}
+      onPointerUp={(e) => { if (tap.current) fromY(e.clientY); tap.current = null; drag.current = false; }}
+      onPointerCancel={() => { tap.current = null; drag.current = false; }}>
       <svg viewBox={`0 0 ${W} ${H}`} width={W} height={H} className="absolute inset-0 block" role="img"
         aria-label={`100 people like you, from the smallest yearly bill to the largest, ${usd(bills[0])} to ${usd(bills[bills.length - 1])}. ${usd(savings)} covers a full year for ${covered} of them.`}>
         {ticks.map((t) => <g key={t}><line x1={L} x2={W} y1={y(t)} y2={y(t)} stroke="#111" strokeOpacity={0.18} /><text x={L - 6} y={y(t) + 4} textAnchor="end" fontSize={narrow ? 12 : 14} fill="#3d3505" style={{ fontVariantNumeric: "tabular-nums" }}>{t >= 1000 ? `$${t / 1000}k` : `$${t}`}</text></g>)}
@@ -82,9 +91,11 @@ export function Hundred({ bills, savings, p90, covered, onChange }: { bills: num
         {/* the savings line */}
         <line x1={L - (narrow ? 0 : 8)} x2={W} y1={ly} y2={ly} stroke="#111" strokeWidth={5} />
       </svg>
-      <div role="slider" tabIndex={0} aria-label="Savings line" aria-valuemin={0} aria-valuemax={Math.round(bills[bills.length - 1])} aria-valuenow={Math.round(savings)}
+      {/* the band a finger can take the line by */}
+      <div data-grab aria-hidden="true" className="absolute inset-x-0 h-14 -translate-y-1/2 cursor-ns-resize touch-none" style={{ top: ly, left: L }} />
+      <div data-grab role="slider" tabIndex={0} aria-label="Savings line" aria-valuemin={0} aria-valuemax={Math.round(bills[bills.length - 1])} aria-valuenow={Math.round(savings)}
         aria-valuetext={`${usd(savings)} saved: covers a full year for ${covered} of 100 people like you`} onKeyDown={key}
-        className={`absolute ${narrow ? "left-0" : "right-0"} flex min-h-11 -translate-y-1/2 cursor-ns-resize items-center gap-2 border-[3px] border-ink bg-ink px-3 text-[17px] font-bold text-white hover:bg-white hover:text-ink focus-visible:bg-white focus-visible:text-ink`}
+        className={`absolute ${narrow ? "left-0" : "right-0"} flex min-h-11 -translate-y-1/2 cursor-ns-resize touch-none items-center gap-2 border-[3px] border-ink bg-ink px-3 text-[17px] font-bold text-white hover:bg-white hover:text-ink focus-visible:bg-white focus-visible:text-ink`}
         style={{ top: ly }}>
         <svg width="12" height="18" viewBox="0 0 12 18" aria-hidden="true"><path d="M6 0l6 7H0zM6 18l6-7H0z" fill="currentColor" /></svg>
         <span className="tabular">{usd(savings)}{narrow ? "" : " saved"}</span>

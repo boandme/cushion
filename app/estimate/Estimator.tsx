@@ -202,7 +202,7 @@ export default function Estimator() {
           <h2 id="hundred-h" className="max-w-5xl text-[34px] sm:text-[52px]" aria-live="polite">
             Your {usd(liveSv)} covers a full year for <span className="tabular">{covered}</span> of 100 people like you.
           </h2>
-          <p className="mt-3 max-w-3xl text-[19px]">Each bar is one of 100 people who answered like you, from the smallest yearly bill to the largest: white is what the savings pay, red what they would still have owed. Drag the black line up or down, or focus it and use the arrow keys. It stops at the amount that covered 9 in 10.</p>
+          <p className="mt-3 max-w-3xl text-[19px]">Each bar is one of 100 people who answered like you, from the smallest yearly bill to the largest: white is what the savings pay, red what they would still have owed. Drag the black line up or down, tap where it should stand, or focus it and use the arrow keys. It stops at the amount that covered 9 in 10.</p>
           <div className="mt-6"><Hundred bills={bills} savings={liveSv} p90={est.cushions.p90} covered={covered} onChange={(v) => setSavings(String(v))} /></div>
           <div className="mt-4 flex flex-wrap items-center gap-3">
             <button type="button" className="btn btn-plain" onClick={() => setSavings(String(est.cushions.p90))}>Set the line at 9 in 10: {usd(est.cushions.p90)}</button>
