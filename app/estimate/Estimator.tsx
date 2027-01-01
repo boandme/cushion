@@ -126,7 +126,9 @@ export default function Estimator() {
   const condNames = CONDITIONS.filter(([c]) => p.conditions.includes(c)).map(([, n]) => n);
 
   const bills = shownFor ? hundred(shownFor.p as ModelProfile) : null;
-  const covered = est && shownFor ? coveredOf(shownFor.p as ModelProfile, have) : null;
+  // the line and its sentence follow the savings as typed or dragged, at once (the rest follows the estimate)
+  const liveSv = Number(wholeDollars(savings)) || 0;
+  const covered = est && shownFor ? coveredOf(shownFor.p as ModelProfile, liveSv) : null;
   const [openConds, setOpenConds] = useState(false);
   const w = (n: number) => ({ width: `${Math.max(2, n)}ch` });
   const condText = condNames.length === 0 ? "none of the nine common conditions" : condNames.length === 1 ? condNames[0].toLowerCase() : `${condNames.slice(0, -1).join(", ").toLowerCase()} and ${condNames[condNames.length - 1].toLowerCase()}`;
@@ -183,13 +185,13 @@ export default function Estimator() {
       {est && target && gap && bills && covered !== null && (
         <section id="hundred" aria-labelledby="hundred-h" className="no-print px-4 pb-10 sm:px-8">
           <h2 id="hundred-h" className="max-w-5xl text-[34px] sm:text-[52px]" aria-live="polite">
-            Your {usd(have)} covers a full year for <span className="tabular">{covered}</span> of 100 people like you.
+            Your {usd(liveSv)} covers a full year for <span className="tabular">{covered}</span> of 100 people like you.
           </h2>
           <p className="mt-3 max-w-3xl text-[19px]">Each bar is one of 100 people who answered like you, from the smallest yearly bill to the largest: white is what the savings pay, red what they would still have owed. Drag the black line up or down, or focus it and use the arrow keys. It stops at the amount that covered 9 in 10.</p>
-          <div className="mt-6"><Hundred bills={bills} savings={have} p90={est.cushions.p90} covered={covered} onChange={(v) => setSavings(String(v))} /></div>
+          <div className="mt-6"><Hundred bills={bills} savings={liveSv} p90={est.cushions.p90} covered={covered} onChange={(v) => setSavings(String(v))} /></div>
           <div className="mt-4 flex flex-wrap items-center gap-3">
             <button type="button" className="btn btn-plain" onClick={() => setSavings(String(est.cushions.p90))}>Set the line at 9 in 10: {usd(est.cushions.p90)}</button>
-            <span className="text-[16px] text-muted">{100 - covered} of 100 would have needed more than {usd(have)}. Half paid less than {usd(est.cushions.p50)}; the largest bill here is {usd(bills[99])}.</span>
+            <span className="text-[16px] text-muted">{100 - covered} of 100 would have needed more than {usd(liveSv)}. Half paid less than {usd(est.cushions.p50)}; the largest bill here is {usd(bills[99])}.</span>
           </div>
         </section>
       )}
