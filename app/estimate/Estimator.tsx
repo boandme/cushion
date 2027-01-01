@@ -1,4 +1,5 @@
 "use client";
+import type { ReactNode } from "react";
 import { savingsGap, savingsTarget } from "@/lib/model";
 import { dollars, wholeDollars } from "@/lib/format";
 import { tightCommas } from "@/components/tightCommas";
@@ -32,14 +33,27 @@ const INCOME_LABEL = ["", "Below the poverty line", "100 to 125% of the poverty 
 const REGION_LABEL = ["", "Northeast", "Midwest", "South", "West"];
 
 /** "woman" or "man", and "girl" or "boy" under 18, so a household of a parent and a child reads right. */
-/** A select that is exactly as wide as the chosen word, so the sentence reads as a sentence. */
-function Pick({ id, label, value, options, onChange }: { id: string; label: string; value: string | number; options: [string | number, string][]; onChange: (v: string) => void }) {
+/**
+ * A select that reads as the chosen word: the word itself is drawn (and wraps on a narrow phone, never cut off), and the real
+ * select lies over it, invisible, so a tap or a key opens the system list. Focus shows on the word.
+ */
+function Pick({ id, label, value, options, onChange, after = "" }: { id: string; label: string; value: string | number; options: [string | number, string][]; onChange: (v: string) => void; after?: string }) {
   const shown = options.find(([v]) => String(v) === String(value))?.[1] ?? "";
   return (
-    <span className="inline-grid max-w-full align-baseline">
-      <span aria-hidden="true" className="invisible col-start-1 row-start-1 max-w-[calc(100vw-2rem)] overflow-hidden whitespace-pre px-[0.05em]">{shown}</span>
+    <span className="pick relative inline-block max-w-full align-baseline">
+      <span aria-hidden="true" className="pick-word">{shown}</span>{after /* punctuation stays with its word when the word wraps */}
       <label className="sr-only" htmlFor={id}>{label}</label>
-      <select id={id} className="word col-start-1 row-start-1 w-0 min-w-full" value={value} onChange={(e) => onChange(e.target.value)}>{options.map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select>
+      <select id={id} className="pick-select" value={value} onChange={(e) => onChange(e.target.value)}>{options.map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select>
+    </span>
+  );
+}
+
+/** A text input exactly as wide as what is typed in it: an invisible copy of the text sets the width. */
+function Fit({ text, children }: { text: string; children: ReactNode }) {
+  return (
+    <span className="inline-grid align-baseline">
+      <span aria-hidden="true" className="invisible col-start-1 row-start-1 whitespace-pre px-[0.05em] tabular-nums">{text || "0"}</span>
+      {children}
     </span>
   );
 }
@@ -133,7 +147,6 @@ export default function Estimator() {
   // the amount reads with a comma ("1,000") except while it is being typed
   const [svFocus, setSvFocus] = useState(false);
   const svShown = svFocus || !/^\d+$/.test(savings) ? savings : Number(savings).toLocaleString("en-US");
-  const w = (n: number) => ({ width: `${Math.max(2, n)}ch` });
   const condText = condNames.length === 0 ? "none of the nine common conditions" : condNames.length === 1 ? condNames[0].toLowerCase() : `${condNames.slice(0, -1).join(", ").toLowerCase()} and ${condNames[condNames.length - 1].toLowerCase()}`;
   const HEALTH_W = ["excellent", "very good", "good", "fair", "poor"];
   const INCOME_W = ["", "below the poverty line", "at 100–125% of the poverty line", "at 125–200% of the poverty line", "at 200–400% of the poverty line", "over 400% of the poverty line"];
@@ -146,21 +159,21 @@ export default function Estimator() {
         <form noValidate aria-label="Your answers" onSubmit={(e) => e.preventDefault()} className="sentence mt-6 max-w-[30ch]">
           I am{" "}
           <label className="sr-only" htmlFor="w-age">Age</label>
-          <input id="w-age" className="word" style={w(ageText.length + 0.15)} type="number" min={0} max={85} value={ageText} aria-describedby={ageMissing || p.age > 85 || Number(ageText) < 0 ? "age-note" : undefined} onChange={(e) => { const t = e.target.value; setAgeText(t); if (t.trim() !== "" && Number.isFinite(Number(t))) set("age", Math.max(0, Math.floor(Number(t)))); }} />,
+          <Fit text={ageText}><input id="w-age" className="word col-start-1 row-start-1 w-0 min-w-full" type="number" min={0} max={85} value={ageText} aria-describedby={ageMissing || p.age > 85 || Number(ageText) < 0 ? "age-note" : undefined} onChange={(e) => { const t = e.target.value; setAgeText(t); if (t.trim() !== "" && Number.isFinite(Number(t))) set("age", Math.max(0, Math.floor(Number(t)))); }} /></Fit>,
           a{" "}
           <Pick id="w-sex" label="Sex" value={p.female ? "f" : "m"} options={[["f", p.age < 18 ? "girl" : "woman"], ["m", p.age < 18 ? "boy" : "man"]]} onChange={(v) => set("female", v === "f")} />{" "}
           in the{" "}
-          <Pick id="w-region" label="Region" value={p.region} options={REGION_LABEL.slice(1).map((r, i) => [i + 1, r])} onChange={(v) => set("region", Number(v))} />, with{" "}
+          <Pick id="w-region" label="Region" value={p.region} options={REGION_LABEL.slice(1).map((r, i) => [i + 1, r])} onChange={(v) => set("region", Number(v))} after="," /> with{" "}
           <Pick id="w-cov" label="Health coverage" value={p.coverage} options={(Object.keys(COVER_W) as Coverage[]).map((c) => [c, COVER_W[c]])} onChange={(v) => set("coverage", v as Coverage)} />{" "}
           and a household income{" "}
-          <Pick id="w-inc" label="Household income" value={p.income} options={INCOME_W.slice(1).map((l, i) => [i + 1, l])} onChange={(v) => set("income", Number(v))} />.
+          <Pick id="w-inc" label="Household income" value={p.income} options={INCOME_W.slice(1).map((l, i) => [i + 1, l])} onChange={(v) => set("income", Number(v))} after="." />
           {" "}My health is{" "}
-          <Pick id="w-h" label="Overall health" value={p.health} options={HEALTH_W.map((h, i) => [i + 1, h])} onChange={(v) => set("health", Number(v))} />, my mental health{" "}
-          <Pick id="w-m" label="Mental health" value={p.mental} options={HEALTH_W.map((h, i) => [i + 1, h])} onChange={(v) => set("mental", Number(v))} />, and a doctor has named{" "}
+          <Pick id="w-h" label="Overall health" value={p.health} options={HEALTH_W.map((h, i) => [i + 1, h])} onChange={(v) => set("health", Number(v))} after="," /> my mental health{" "}
+          <Pick id="w-m" label="Mental health" value={p.mental} options={HEALTH_W.map((h, i) => [i + 1, h])} onChange={(v) => set("mental", Number(v))} after="," /> and a doctor has named{" "}
           <span role="button" tabIndex={0} className="word-inline" aria-expanded={openConds} aria-controls="w-conds" aria-label={`Conditions a doctor has named: ${condText}. Change`} onClick={() => setOpenConds((o) => !o)} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); setOpenConds((o) => !o); } }}>{condText}</span>.
           {" "}I have $
           <label className="sr-only" htmlFor="w-sv">Saved now, in dollars</label>
-          <input id="w-sv" className="word" style={w(svShown.length - (svShown.split(",").length - 1) * 0.6 + 0.15)} inputMode="numeric" value={svShown} onFocus={() => setSvFocus(true)} onBlur={() => setSvFocus(false)} onChange={(e) => setSavings(dollars(e.target.value))} /> saved.
+          <Fit text={svShown}><input id="w-sv" className="word col-start-1 row-start-1 w-0 min-w-full" inputMode="numeric" value={svShown} onFocus={() => setSvFocus(true)} onBlur={() => setSvFocus(false)} onChange={(e) => setSavings(dollars(e.target.value))} /></Fit> saved.
         </form>
         {openConds && (
           <fieldset id="w-conds" className="mt-6 max-w-3xl border-t-[3px] border-ink pt-3">

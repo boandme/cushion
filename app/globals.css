@@ -53,8 +53,14 @@ body { font-family: var(--font-sans); -webkit-font-smoothing: antialiased; font-
 .word:focus-visible { background: #fff; }
 .word-inline { display: inline; background: transparent; border: 0; padding: 0; font: inherit; letter-spacing: inherit; color: inherit; text-align: left; cursor: pointer; text-decoration: underline; text-decoration-thickness: 0.09em; text-underline-offset: 0.14em; }
 .word-inline:hover, .word-inline:focus-visible { background: #fff; }
-select.word { padding-right: 0.05em; }
+.pick-word { text-decoration: underline; text-decoration-thickness: 0.09em; text-underline-offset: 0.14em; padding: 0 0.05em; cursor: pointer; }
+.pick:hover .pick-word, .pick:has(select:focus-visible) .pick-word { background: #fff; }
+.pick:has(select:focus-visible) { outline: 3px solid var(--color-ink); outline-offset: 2px; }
+/* the real select, over the word, invisible, at least 44 px tall */
+.pick-select { position: absolute; left: 0; right: 0; top: 50%; transform: translateY(-50%); height: max(100%, 44px); width: 100%; opacity: 0; cursor: pointer; font-size: 16px; appearance: none; -webkit-appearance: none; border: 0; margin: 0; }
 input.word { cursor: text; font-variant-numeric: tabular-nums; -moz-appearance: textfield; }
+/* typed words underline like the chosen ones, on the same line; padding with a matching negative margin keeps a 44 px target without opening the line */
+.sentence input.word { border-bottom: 0; text-decoration: underline; text-decoration-thickness: 0.09em; text-underline-offset: 0.14em; min-height: 0; height: auto; line-height: inherit; padding-block: 0.25em; margin-block: -0.25em; }
 input.word::-webkit-outer-spin-button, input.word::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
 input.word::placeholder { color: var(--color-muted); opacity: 1; }
 
