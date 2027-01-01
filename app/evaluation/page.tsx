@@ -20,7 +20,7 @@ export default function Evaluation() {
       <p className="mt-3 text-lg text-muted">Tested on a year the model never saw. Settings were chosen by training on 2021 and checking on 2022; the final model was then trained on 2021–2022 and scored once on all {ev.test.nTest.toLocaleString()} people in the 2023 survey.</p>
 
       <section className="opener mt-8">
-        <h2 className="text-[30px]">Test year 2023 against baselines</h2>
+        <h2 className="text-[30px]"><span className="mr-2">Table A1.</span>Test year 2023 against baselines</h2>
         <p className="mt-1 text-[15px] text-muted">Pinball loss measures how far a predicted percentile is from what people actually spent, penalising misses on the wrong side more (lower is better). Coverage is the share of people who spent at or below the predicted amount; it should match the level. All numbers use the MEPS survey weights.</p>
         <div className="sm:hidden">
           {LV.map((t) => (
@@ -55,13 +55,13 @@ export default function Evaluation() {
 
       <div className="mt-12 grid gap-12 md:grid-cols-2">
         <section className="opener">
-          <h2 className="text-[26px]">Calibration in 2023</h2>
+          <h2 className="text-[26px]"><span className="mr-2">Figure A1.</span>Calibration in 2023</h2>
           <Calibration pts={ev.calibration} />
           <p className="mt-2 text-[15px] text-muted">Points sit slightly under the line: 2023 costs were higher than 2021–2022 (average {usd(ev.years["2023"].meanOOP)} vs {usd(ev.years["2022"].meanOOP)}), so cushions built on past years cover a little less than stated. Below the median many people spend $0, so lower levels are not shown.</p>
           <p className="mt-2 text-[15px] text-muted">Does a price index fix it? Restating the training years in 2023 prices with the CPI for medical care moved 90th-percentile coverage only from {(ev.test.models[TREE]["0.9"].coverage * 100).toFixed(1)}% to {(ev.cpiExperiment.cov90 * 100).toFixed(1)}%: medical prices rose {(ev.cpiExperiment.cpiGrowth2022to2023 * 100).toFixed(1)}% from 2022 to 2023 while average out-of-pocket spending rose {(ev.cpiExperiment.meanOOPgrowth2022to2023 * 100).toFixed(1)}%. Prices explain little of the drift.</p>
         </section>
         <section className="opener">
-          <h2 className="text-[26px]">Does it work for everyone?</h2>
+          <h2 className="text-[26px]"><span className="mr-2">Table A2.</span>Does it work for everyone?</h2>
           <p className="mt-1 text-[15px] text-muted">Share of 2023 people covered by their 90th-percentile cushion (target 90%).</p>
           <table className="mt-3 w-full text-left text-[15px] tabular">
             <caption className="sr-only">Coverage at the 90th percentile by group</caption>
@@ -73,7 +73,7 @@ export default function Evaluation() {
       </div>
 
       <section className="opener mt-12">
-        <h2 className="text-[30px]">The health FSA amount, tested on 2023</h2>
+        <h2 className="text-[30px]"><span className="mr-2">Table A3.</span>The health FSA amount, tested on 2023</h2>
         <p className="mt-1 text-[15px] text-muted">For each of the {fsa.people.toLocaleString()} {fsa.who} in the 2023 survey, the amount was chosen from a model trained on 2021–2022 only and scored against what that person really paid in 2023: tax saved (amount × rate) minus the amount left unspent, with no carryover and the {usd(fsa.limit)} limit. Averages per person, survey-weighted.</p>
         <div className="sm:hidden">
           {Object.entries(fsa.rates).map(([label, r]) => (
@@ -113,7 +113,7 @@ export default function Evaluation() {
       </section>
 
       <section className="opener mt-12 overflow-x-auto text-[15px]">
-        <h2 className="text-[26px]">Model selection (train 2021, validate 2022)</h2>
+        <h2 className="text-[26px]"><span className="mr-2">Table A4.</span>Model selection (train 2021, validate 2022)</h2>
         <p className="mt-1 text-muted">Tree depth and minimum leaf size (share of population weight) were chosen by the summed pinball loss at four levels on 2022. Best eight settings:</p>
         <table className="mt-2 w-full text-left tabular">
           <thead><tr className="border-b-2 border-ink"><th className="py-1 font-semibold">Depth</th><th className="font-semibold">Min leaf</th><th className="font-semibold">Summed loss</th><th className="font-semibold">90th coverage</th></tr></thead>

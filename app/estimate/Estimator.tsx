@@ -130,6 +130,9 @@ export default function Estimator() {
   const liveSv = Number(wholeDollars(savings)) || 0;
   const covered = est && shownFor ? coveredOf(shownFor.p as ModelProfile, liveSv) : null;
   const [openConds, setOpenConds] = useState(false);
+  // the amount reads with a comma ("1,000") except while it is being typed
+  const [svFocus, setSvFocus] = useState(false);
+  const svShown = svFocus || !/^\d+$/.test(savings) ? savings : Number(savings).toLocaleString("en-US");
   const w = (n: number) => ({ width: `${Math.max(2, n)}ch` });
   const condText = condNames.length === 0 ? "none of the nine common conditions" : condNames.length === 1 ? condNames[0].toLowerCase() : `${condNames.slice(0, -1).join(", ").toLowerCase()} and ${condNames[condNames.length - 1].toLowerCase()}`;
   const HEALTH_W = ["excellent", "very good", "good", "fair", "poor"];
@@ -157,7 +160,7 @@ export default function Estimator() {
           <span role="button" tabIndex={0} className="word-inline" aria-expanded={openConds} aria-controls="w-conds" aria-label={`Conditions a doctor has named: ${condText}. Change`} onClick={() => setOpenConds((o) => !o)} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); setOpenConds((o) => !o); } }}>{condText}</span>.
           {" "}I have $
           <label className="sr-only" htmlFor="w-sv">Saved now, in dollars</label>
-          <input id="w-sv" className="word" style={w(savings.length + 0.15)} inputMode="numeric" value={savings} onChange={(e) => setSavings(dollars(e.target.value))} /> saved.
+          <input id="w-sv" className="word" style={w(svShown.length + 0.15)} inputMode="numeric" value={svShown} onFocus={() => setSvFocus(true)} onBlur={() => setSvFocus(false)} onChange={(e) => setSavings(dollars(e.target.value))} /> saved.
         </form>
         {openConds && (
           <fieldset id="w-conds" className="mt-6 max-w-3xl border-t-[3px] border-ink pt-3">
