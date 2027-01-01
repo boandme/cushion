@@ -84,10 +84,10 @@ export function Hundred({ bills, savings, p90, covered, onChange }: { bills: num
       </svg>
       <div role="slider" tabIndex={0} aria-label="Savings line" aria-valuemin={0} aria-valuemax={Math.round(bills[bills.length - 1])} aria-valuenow={Math.round(savings)}
         aria-valuetext={`${usd(savings)} saved: covers a full year for ${covered} of 100 people like you`} onKeyDown={key}
-        className="absolute right-0 flex min-h-11 -translate-y-1/2 cursor-ns-resize items-center gap-2 border-[3px] border-ink bg-ink px-3 text-[17px] font-bold text-white hover:bg-white hover:text-ink focus-visible:bg-white focus-visible:text-ink"
+        className={`absolute ${narrow ? "left-0" : "right-0"} flex min-h-11 -translate-y-1/2 cursor-ns-resize items-center gap-2 border-[3px] border-ink bg-ink px-3 text-[17px] font-bold text-white hover:bg-white hover:text-ink focus-visible:bg-white focus-visible:text-ink`}
         style={{ top: ly }}>
         <svg width="12" height="18" viewBox="0 0 12 18" aria-hidden="true"><path d="M6 0l6 7H0zM6 18l6-7H0z" fill="currentColor" /></svg>
-        <span className="tabular">{usd(savings)} saved</span>
+        <span className="tabular">{usd(savings)}{narrow ? "" : " saved"}</span>
       </div>
     </div>
   );

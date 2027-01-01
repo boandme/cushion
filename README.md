@@ -11,9 +11,18 @@ total with its own target and monthly pace, a printout to share with whoever man
 
 Who it is for: US households setting next year's savings goal for medical bills.
 
-![The estimate: a savings target, the gap and a monthly pace](docs/screenshots/02-estimate.png)
+The site is one continuous page. It opens with a sentence you finish in place ("I am 52, a woman in the South, with
+private cover ..."), where every underlined word is a control. Under it, 100 people like you stand as 100 bars, from
+the smallest yearly bill to the largest, read from the model's stored distribution for your group. A savings line
+crosses all of them: drag it up or down (or focus it and use the arrow keys) and "your $1,000 covers a full year for
+58 of 100" updates as it moves; bars under the line are covered in white, the part above is what they would still
+have owed, in red. The line stops at the amount that covered 9 in 10. The plan, the FSA amount and the household follow.
 
-![How much to put in a health FSA, three amounts side by side](docs/screenshots/03-fsa-amount.png)
+![100 people like you and the savings line across them](docs/screenshots/02-hundred.png)
+
+![The estimate: a savings target, the gap and a monthly pace](docs/screenshots/03-estimate.png)
+
+![How much to put in a health FSA, three amounts side by side](docs/screenshots/04-fsa-amount.png)
 
 Educational estimate, not financial or medical advice.
 
@@ -50,6 +59,7 @@ Chooses each 2023 adult's FSA amount from a model trained on 2021–2022 and sco
 
 - `scripts/train.py`: data loading, features, baselines, model selection, out-of-time test, export
 - `lib/model.ts`: tree routing, plain-language rules, distribution functions, household simulation, and the one-answer comparisons ("which answers move your 9-in-10 amount": a condition left off, health one step either way, ten years either way; coverage is left out on purpose), and the drift-adjusted 9-in-10 level from the test-year calibration (stated 90% covered 88.6%, so 91.3% is shown as the drift-adjusted cushion)
+- `lib/hundred.ts`, `components/Hundred.tsx`: the 100 bills at the group's centiles, how many of 100 a savings amount covers (tested to equal the estimate), and the savings line
 - `lib/fsa.ts`: the health FSA amount (expected tax saved against expected forfeit, best amount = carryover + the spending quantile at the tax rate); sources: IRS Rev. Proc. 2025-32 section 3.15, Publication 969, Topic 751
 - `lib/link.ts`: the answers as a short link, made only when someone presses "Copy a link to these answers" and read back in the browser
 - `app/api/estimate`, `app/api/household`: predictions
