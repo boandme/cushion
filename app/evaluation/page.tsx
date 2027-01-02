@@ -10,6 +10,11 @@ const NAMES = Object.keys(ev.test.models) as (keyof typeof ev.test.models)[];
 const TREE = "Cushion model (distribution tree)";
 const LV = ["0.5", "0.75", "0.9", "0.95"] as const;
 
+/** Display only: share of people who lost money, red on a white bar (same number as the words beside it). */
+function LostBar({ share }: { share: number }) {
+  return <svg aria-hidden="true" className="mt-1 block h-2.5 w-full max-w-[9rem] border border-ink bg-covered" viewBox="0 0 100 10" preserveAspectRatio="none"><rect x="0" y="0" width={Math.max(0, Math.min(100, share * 100))} height="10" fill="var(--color-owed)" /></svg>;
+}
+
 const FSA_ROWS = ["Nothing", "One amount for everyone", "Age-band table", "Cushion's amount", "Whole 9-in-10 cushion"] as const;
 
 export default function Evaluation() {
@@ -80,7 +85,7 @@ export default function Evaluation() {
           {Object.entries(fsa.rates).map(([label, r]) => (
             <div key={r.rate} className="mt-5">
               <h3 className="border-b-2 border-ink pb-1 font-semibold">{label}</h3>
-              <ul>{FSA_ROWS.map((k) => { const x = r.results[k]; return <li key={k} className={`border-b border-rule py-2 text-[15px] ${k === "Cushion's amount" ? "bg-ledger-soft font-semibold" : ""}`}><span className="block">{k}</span><span className="tabular block">net {x.meanNet < 0 ? "−" : ""}${Math.abs(x.meanNet).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} · <span className="font-normal text-muted">avg amount {usd(x.meanAmount)} · {(x.shareLosing * 100).toFixed(0)}% lost some</span></span></li>; })}</ul>
+              <ul>{FSA_ROWS.map((k) => { const x = r.results[k]; return <li key={k} className={`border-b border-rule py-2 text-[15px] ${k === "Cushion's amount" ? "bg-ledger-soft font-semibold" : ""}`}><span className="block">{k}</span><span className="tabular block">net {x.meanNet < 0 ? "−" : ""}${Math.abs(x.meanNet).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} · <span className="font-normal text-muted">avg amount {usd(x.meanAmount)} · {(x.shareLosing * 100).toFixed(0)}% lost some</span></span><LostBar share={x.shareLosing} /></li>; })}</ul>
             </div>
           ))}
         </div>
@@ -91,11 +96,12 @@ export default function Evaluation() {
             {FSA_ROWS.map((k) => (
               <tr key={k} className={`border-b border-rule ${k === "Cushion's amount" ? "bg-ledger-soft font-semibold" : ""}`}>
                 <td className="py-2 pr-3 align-top">{k}</td>
-                {Object.values(fsa.rates).map((r) => { const x = r.results[k]; return <td key={r.rate} className="py-2 pr-3 align-top whitespace-nowrap"><span className="block">net {x.meanNet < 0 ? "−" : ""}${Math.abs(x.meanNet).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span><span className="block font-normal text-muted">avg amount {usd(x.meanAmount)}</span><span className="block font-normal text-muted">{(x.shareLosing * 100).toFixed(0)}% lost some</span></td>; })}
+                {Object.values(fsa.rates).map((r) => { const x = r.results[k]; return <td key={r.rate} className="py-2 pr-3 align-top whitespace-nowrap"><span className="block">net {x.meanNet < 0 ? "−" : ""}${Math.abs(x.meanNet).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span><span className="block font-normal text-muted">avg amount {usd(x.meanAmount)}</span><span className="block font-normal text-muted">{(x.shareLosing * 100).toFixed(0)}% lost some</span><LostBar share={x.shareLosing} /></td>; })}
               </tr>
             ))}
           </tbody>
         </table></div>
+        <p className="mt-2 text-[13px] text-muted">Under each entry, the bar is the share of people who lost some money (red) out of everyone (the whole bar).</p>
         <p className="mt-3 text-[15px]">At the 22% bracket, Cushion&apos;s amount came out ahead of one amount for everyone by ${fsa.rates["22% bracket + FICA"].results.gainOverOneAmount.mean.toFixed(2)} a person (95% interval ${fsa.rates["22% bracket + FICA"].results.gainOverOneAmount.ci95[0].toFixed(2)} to ${fsa.rates["22% bracket + FICA"].results.gainOverOneAmount.ci95[1].toFixed(2)}, 500 bootstrap resamples of people). The gains are small in dollars because most people in this group spend little out of pocket, so the best amount is small. The larger finding is the last row: putting the whole 9-in-10 cushion into an FSA lost money for {(fsa.rates["22% bracket + FICA"].results["Whole 9-in-10 cushion"].shareLosing * 100).toFixed(0)}% of people, {usd(-fsa.rates["22% bracket + FICA"].results["Whole 9-in-10 cushion"].meanNet)} on average. The cushion belongs in savings you can reach; only a slice of it belongs in an FSA.</p>
         <p className="mt-2 text-sm text-muted">Reproduce: <code>python3 scripts/fsa_backtest.py ./meps</code> (writes <code>model/fsa-backtest.json</code>). MEPS out-of-pocket spending excludes over-the-counter purchases, which an FSA can also pay for, so real FSA spending can run a little higher.</p>
       </section>
