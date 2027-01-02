@@ -10,6 +10,7 @@ import { ExceedChart } from "@/components/ExceedChart";
 import { FsaDecision } from "@/components/FsaDecision";
 import { Hundred } from "@/components/Hundred";
 import { coveredOf, hundred } from "@/lib/hundred";
+import { billGrowth, testedGroups, testedOverall } from "@/lib/tested";
 import type { Profile as ModelProfile } from "@/lib/model";
 
 type Coverage = "private" | "medicare" | "public" | "uninsured";
@@ -71,6 +72,31 @@ function Spend({ v, top, saved }: { v: number; top: number; saved: number }) {
         {saved <= 0 ? <span className="spend-ink" /> : cov >= 1 ? <span className="spend-cov" /> : <><span className="spend-cov" style={{ width: `${(cov * 100).toFixed(2)}%` }} /><span className="spend-owed" /></>}
       </span>
     </span>
+  );
+}
+
+/** How the 9-in-10 amount did on 2023, the year held back from training, for the visitor's own groups. */
+function Tested({ p }: { p: ModelProfile }) {
+  const groups = testedGroups(p);
+  const all = testedOverall();
+  const first = groups[0];
+  const share = (x: number) => `${(x * 100).toFixed(1)}%`;
+  return (
+    <div className="tested mt-6 max-w-3xl border-t-[3px] border-ink pt-3">
+      <p className="text-[17px] font-semibold">Checked on a year it had not seen</p>
+      {first && (
+        <div className="tested-row mt-2" aria-hidden="true">
+          {Array.from({ length: 100 }, (_, i) => <span key={i} className={i < Math.round(first.covered * 100) ? "t-cov" : "t-owed"} />)}
+          <span className="t-aim" style={{ left: "90%" }} />
+        </div>
+      )}
+      <p className="mt-2 text-[16px]">
+        Trained on 2021 and 2022, the 9-in-10 amount was tested on what people really paid in 2023. It covered{" "}
+        {groups.map((g, i) => <span key={g.group}>{i > 0 ? (i === groups.length - 1 ? " and " : ", ") : ""}<strong className="tabular">{share(g.covered)}</strong> of {g.group} ({g.n.toLocaleString("en-US")} people)</span>)}
+        , and <strong className="tabular">{share(all)}</strong> of everyone, a little under 9 in 10. People paid more in 2023 than in the training years: the average bill rose {share(billGrowth())} from 2022.
+        {first && <> The squares above are 100 {first.group}: {Math.round(first.covered * 100)} white, covered; the black tick marks the 90 it aims for.</>}
+      </p>
+    </div>
   );
 }
 
@@ -230,6 +256,7 @@ export default function Estimator() {
             <button type="button" className="btn btn-plain" onClick={() => setSavings(String(est.cushions.p90))}>Set the line at 9 in 10: {usd(est.cushions.p90)}</button>
             <span className="text-[16px] text-muted">{100 - covered} of 100 would have needed more than {usd(liveSv)}. Half paid less than {usd(est.cushions.p50)}; the largest bill here is {usd(bills[99])}.</span>
           </div>
+          {shownFor && <Tested p={shownFor.p as ModelProfile} />}
         </section>
       )}
 

@@ -129,3 +129,10 @@ input.word::placeholder { color: var(--color-muted); opacity: 1; }
   .opener, table { break-inside: avoid; }
   h2, h3 { break-after: avoid; }
 }
+
+/* Test-year check under the savings line: 100 squares, white covered, red not, a black tick at the 90 promised. */
+.tested-row { position: relative; display: grid; grid-template-columns: repeat(100, 1fr); gap: 1px; height: 18px; max-width: 640px; }
+.tested-row .t-cov { background: var(--color-covered); }
+.tested-row .t-owed { background: var(--color-owed); }
+.tested-row .t-aim { position: absolute; top: -5px; bottom: -5px; width: 3px; margin-left: -1px; background: var(--color-ink); }
+@media print { .tested-row span { -webkit-print-color-adjust: exact; print-color-adjust: exact; } }
