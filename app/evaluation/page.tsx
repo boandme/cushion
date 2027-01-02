@@ -121,10 +121,13 @@ export default function Evaluation() {
 
       <section className="opener mt-12 overflow-x-auto text-[15px]">
         <h2 className="text-[26px]"><span className="mr-2">Table A4.</span>Model selection (train 2021, validate 2022)</h2>
-        <p className="mt-1 text-muted">Tree depth and minimum leaf size (share of population weight) were chosen by the summed pinball loss at four levels on 2022. Best eight settings:</p>
-        <table className="mt-2 w-full text-left tabular">
-          <thead><tr className="border-b-2 border-ink"><th className="py-1 font-semibold">Depth</th><th className="font-semibold">Min leaf</th><th className="font-semibold">Summed loss</th><th className="font-semibold">90th coverage</th></tr></thead>
-          <tbody>{ev.selection.grid.map((g) => <tr key={`${g.depth}-${g.leaf}`} className="border-b border-rule"><td className="py-1">{g.depth}</td><td>{(g.leaf * 100).toFixed(1)}%</td><td>{g.score.toFixed(1)}</td><td>{(g.cov90 * 100).toFixed(1)}%</td></tr>)}</tbody>
+        <p className="mt-1 text-muted">Tree depth and minimum leaf size (share of population weight) were chosen by the summed pinball loss at four levels on 2022. Best eight settings; the row on white, marked “used”, is the setting the final model was trained with.</p>
+        <table className="mt-2 w-full max-w-[640px] text-left tabular">
+          <thead><tr className="border-b-2 border-ink"><th className="py-1 font-semibold">Depth</th><th className="text-right font-semibold">Min leaf</th><th className="text-right font-semibold">Summed loss</th><th className="text-right font-semibold">90th coverage</th></tr></thead>
+          <tbody>{ev.selection.grid.map((g) => {
+            const chosen = g.depth === ev.selection.chosen.depth && g.leaf === ev.selection.chosen.leaf;
+            return <tr key={`${g.depth}-${g.leaf}`} className={chosen ? "border-b border-rule bg-white font-semibold" : "border-b border-rule"}><td className="py-1 pl-1">{g.depth}{chosen && <span className="ml-2 font-normal">(used)</span>}</td><td className="text-right">{(g.leaf * 100).toFixed(1)}%</td><td className="text-right">{g.score.toFixed(1)}</td><td className="pr-1 text-right">{(g.cov90 * 100).toFixed(1)}%</td></tr>;
+          })}</tbody>
         </table>
       </section>
     </div>
